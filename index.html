@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My shortcuts</title>
+    <style>
+        :root {
+            --glow-color: rgba(99, 102, 241, 0.4);
+            --bg-glass: rgba(10, 10, 16, 0.5);
+            --border-glass: rgba(255, 255, 255, 0.08);
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #020204;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* 3D Задний фон */
+        #webgl-bg {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Основной UI слой */
+        .ui-wrapper {
+            position: relative;
+            z-index: 2;
+            width: 100%; height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            padding: 20px;
+        }
+
+        /* Адаптивный Футуристичный Контейнер */
+        .shortcuts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(85px, 1fr));
+            gap: 24px;
+            width: 100%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 30px;
+            background: var(--bg-glass);
+            border-radius: 24px;
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid var(--border-glass);
+            box-shadow: 0 50px 100px rgba(0, 0, 0, 0.8), 
+                        inset 0 1px 0 rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+        }
+
+        /* Стилизация скроллбара внутри контейнера */
+        .shortcuts-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        .shortcuts-container::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        /* Элемент ярлыка */
+        .shortcut-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            color: #a0a0aa;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), color 0.25s;
+        }
+
+        .shortcut-item:hover {
+            color: #ffffff;
+            transform: translateY(-6px) scale(1.05);
+        }
+
+        /* Продвинутая неоновая обертка иконки */
+        .shortcut-icon-wrapper {
+            width: 58px;
+            height: 58px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 18px; /* Стиль Squircle как в iOS */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+            border: 1px solid var(--border-glass);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+            position: relative;
+            transition: all 0.25s ease;
+        }
+
+        .shortcut-item:hover .shortcut-icon-wrapper {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(99, 102, 241, 0.5);
+            box-shadow: 0 15px 30px var(--glow-color);
+        }
+
+        .shortcut-img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        .shortcut-placeholder {
+            width: 100%; height: 100%;
+            display: flex;
+            align-items: center; justify-content: center;
+            font-size: 18px; font-weight: 600;
+            color: white;
+        }
+
+        .shortcut-title {
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            width: 100%;
+            padding: 0 2px;
+            letter-spacing: 0.3px;
+        }
+
+        /* Кнопка Опций (Три Точки) */
+        .options-btn {
+            position: absolute;
+            top: -6px; right: -2px;
+            width: 22px; height: 22px;
+            border-radius: 50%;
+            background: #12121a;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #a0a0aa;
+            display: flex;
+            align-items: center; justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: all 0.2s ease;
+            z-index: 4;
+            font-size: 12px;
+        }
+
+        /* На десктопах показываем при наведении, на мобилках видна всегда */
+        .shortcut-item:hover .options-btn { opacity: 1; }
+
+        .options-btn:hover {
+            color: #fff;
+            background: #4f46e5;
+            border-color: #6366f1;
+            box-shadow: 0 0 10px var(--glow-color);
+        }
+
+        /* Выпадающее контекстное меню */
+        .context-menu {
+            display: none;
+            position: absolute;
+            top: 22px; right: -2px;
+            background: #0d0d14;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            z-index: 100;
+            overflow: hidden;
+            width: 130px;
+            animation: fadeInMenu 0.15s ease-out;
+        }
+
+        @keyframes fadeInMenu {
+            from { opacity: 0; transform: scale(0.95) translateY(-5px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .context-menu.active { display: block; }
+
+        .context-menu-item {
+            padding: 10px 14px;
+            color: #c5c5d0;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+        .context-menu-item:hover {
+            background: rgba(255, 255, 255, 0.07);
+            color: #fff;
+        }
+        .context-menu-item.delete { color: #f87171; }
+        .context-menu-item.delete:hover { background: rgba(248, 113, 113, 0.15); }
+
+        /* Кнопка добавления нового ярлыка */
+        .add-button .shortcut-icon-wrapper {
+            border: 1px dashed rgba(255, 255, 255, 0.3);
+            background: transparent;
+            box-shadow: none;
+        }
+        .add-button:hover .shortcut-icon-wrapper {
+            border-style: solid;
+            border-color: #ffffff;
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .add-button .plus-sign { font-size: 24px; color: #a0a0aa; transition: color 0.2s;}
+        .add-button:hover .plus-sign { color: #fff; }
+
+        /* Модальные окна (Премиум Дизайн) */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%) scale(0.95);
+            background: #09090e;
+            padding: 28px;
+            border-radius: 24px;
+            box-shadow: 0 40px 90px rgba(0, 0, 0, 0.8);
+            z-index: 10;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            width: 90%;
+            max-width: 310px;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .modal.active { display: block; transform: translate(-50%, -50%) scale(1); }
+        .modal h3 { margin: 0 0 20px 0; font-size: 18px; color: #fff; font-weight: 600; text-align: center;}
+        .modal input {
+            display: block;
+            margin-bottom: 14px;
+            padding: 12px 14px;
+            width: calc(100% - 30px);
+            background: #14141f;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #fff;
+            border-radius: 12px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .modal input:focus { 
+            border-color: #6366f1; 
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.2);
+        }
+        .modal-buttons { display: flex; gap: 10px; justify-content: space-between; margin-top: 24px; }
+        .modal button { flex: 1; padding: 12px; font-size: 14px; font-weight: 600; border-radius: 12px; cursor: pointer; border: none; transition: all 0.2s; }
+        .save-btn { background: #4f46e5; color: white; box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4); }
+        .save-btn:hover { background: #4338ca; }
+        .cancel-btn { background: #1f1f2e; color: #a0a0aa; }
+        .cancel-btn:hover { background: #2a2a3d; color: #fff; }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            z-index: 5;
+        }
+        .overlay.active { display: block; }
+
+        /* ========================================== */
+        /* RESPONSIVE МЕДИА-ЗАПРОСЫ (АДАПТИВНОСТЬ)   */
+        /* ========================================== */
+        @media (max-width: 600px) {
+            .shortcuts-container {
+                grid-template-columns: repeat(auto-fill, minmax(75px, 1fr));
+                gap: 16px;
+                padding: 20px;
+                max-height: 85vh;
+            }
+            .shortcut-item { width: 75px; }
+            .shortcut-icon-wrapper { width: 50px; height: 50px; border-radius: 14px; }
+            .options-btn { opacity: 1; top: -4px; right: -4px; width: 20px; height: 20px; font-size: 10px;}
+            .modal { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="webgl-bg"></canvas>
+
+    <div class="ui-wrapper">
+        <div class="shortcuts-container" id="shortcutsWrapper">
+            <div class="shortcut-item add-button" onclick="openModal()">
+                <div class="shortcut-icon-wrapper">
+                    <span class="plus-sign">+</span>
+                </div>
+                <div class="shortcut-title">Добавить</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="overlay" id="overlay" onclick="closeModal()"></div>
+    <div class="modal" id="modal">
+        <h3 id="modalTitle">Новый ярлык</h3>
+        <input type="text" id="siteName" placeholder="Название">
+        <input type="text" id="siteUrl" placeholder="Ссылка (например, google.com)">
+        <div class="modal-buttons">
+            <button class="cancel-btn" onclick="closeModal()">Отмена</button>
+            <button class="save-btn" onclick="saveShortcut()">Сохранить</button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        // ==========================================
+        // 1. СИНГУЛЯРНЫЙ ГРАВИТАЦИОННЫЙ ВИХРЬ (THREE.JS)
+        // ==========================================
+        const canvas = document.querySelector('#webgl-bg');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.z = 8;
+
+        const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        // Создаем массив под 3D Вихрь
+        const particleCount = 3000;
+        const positions = new Float32Array(particleCount * 3);
+        const colors = new Float32Array(particleCount * 3);
+
+        const col1 = new THREE.Color('#312e81'); // Глубокий индиго
+        const col2 = new THREE.Color('#818cf8'); // Светящийся неоновый фиолетовый
+        const col3 = new THREE.Color('#22d3ee'); // Яркий кибер-бирюзовый
+
+        for (let i = 0; i < particleCount; i++) {
+            // Математика спирали воронки
+            const r = Math.pow(Math.random(), 2) * 10; 
+            const theta = r * 1.5 + Math.random() * 0.5; 
+            const phi = (Math.random() - 0.5) * 0.2; 
+
+            positions[i * 3]     = Math.cos(theta) * r;
+            positions[i * 3 + 1] = Math.sin(phi) * r * 0.3;
+            positions[i * 3 + 2] = Math.sin(theta) * r;
+
+            // Наложение градиента цвета от центра к краям
+            let finalCol = col1.clone();
+            if (r < 3) {
+                finalCol.lerp(col3, r / 3);
+            } else {
+                finalCol.lerp(col2, (r - 3) / 7);
+            }
+
+            colors[i * 3]     = finalCol.r;
+            colors[i * 3 + 1] = finalCol.g;
+            colors[i * 3 + 2] = finalCol.b;
+        }
+
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+        const material = new THREE.PointsMaterial({
+            size: 0.05,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.7,
+            blending: THREE.AdditiveBlending
+        });
+
+        const vortex = new THREE.Points(geometry, material);
+        scene.add(vortex);
+
+        // Интерактив мыши / тачскрина
+        let targetX = 0, targetY = 0;
+        window.addEventListener('mousemove', (e) => {
+            targetX = (e.clientX / window.innerWidth) - 0.5;
+            targetY = (e.clientY / window.innerHeight) - 0.5;
+        });
+
+        const clock = new THREE.Clock();
+
+        function animate() {
+            const time = clock.getElapsedTime();
+
+            // Вращение галактического вихря вокруг своей оси
+            vortex.rotation.y = time * 0.12;
+            vortex.rotation.z = time * 0.03;
+
+            // Динамический наклон сцены под курсор (Параллакс)
+            vortex.rotation.x += (targetY * 0.5 - vortex.rotation.x) * 0.05;
+            camera.position.x += (targetX * 4 - camera.position.x) * 0.05;
+
+            renderer.render(scene, camera);
+            window.requestAnimationFrame(animate);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+
+        // ==========================================
+        // 2. БЕЗЛИМИТНАЯ СИСТЕМА DOCK-ЯРЛЫКОВ
+        // ==========================================
+        const wrapper = document.getElementById('shortcutsWrapper');
+        const modal = document.getElementById('modal');
+        const overlay = document.getElementById('overlay');
+        const modalTitle = document.getElementById('modalTitle');
+        
+        let shortcuts = JSON.parse(localStorage.getItem('my_shortcuts')) || [];
+        let editIndex = null;
+
+        function renderShortcuts() {
+            const items = wrapper.querySelectorAll('.shortcut-item:not(.add-button)');
+            items.forEach(item => item.remove());
+
+            shortcuts.forEach((item, index) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'shortcut-item';
+                
+                itemDiv.addEventListener('click', (e) => {
+                    if (!e.target.closest('.options-btn') && !e.target.closest('.context-menu')) {
+                        window.open(item.url, '_blank');
+                    }
+                });
+
+                // Кнопка Опций
+                const optionsBtn = document.createElement('div');
+                optionsBtn.className = 'options-btn';
+                optionsBtn.innerHTML = '&#8942;';
+                optionsBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggleContextMenu(index);
+                });
+
+                // Меню Действий
+                const contextMenu = document.createElement('div');
+                contextMenu.className = 'context-menu';
+                contextMenu.id = `menu-${index}`;
+
+                const editOpt = document.createElement('div');
+                editOpt.className = 'context-menu-item';
+                editOpt.innerText = 'Редактировать';
+                editOpt.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openEditModal(index);
+                });
+
+                const delOpt = document.createElement('div');
+                delOpt.className = 'context-menu-item delete';
+                delOpt.innerText = 'Удалить';
+                delOpt.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    deleteShortcut(index);
+                });
+
+                contextMenu.appendChild(editOpt);
+                contextMenu.appendChild(delOpt);
+
+                // Обертка Иконки
+                const iconWrapper = document.createElement('div');
+                iconWrapper.className = 'shortcut-icon-wrapper';
+
+                const placeholder = document.createElement('div');
+                placeholder.className = 'shortcut-placeholder';
+                const charCode = item.name.charCodeAt(0) || 65;
+                const h1 = (charCode * 12) % 360;
+                const h2 = (h1 + 60) % 360;
+                placeholder.style.background = `linear-gradient(135deg, hsl(${h1}, 75%, 45%), hsl(${h2}, 85%, 35%))`;
+                placeholder.innerText = item.name.charAt(0).toUpperCase();
+
+                const img = document.createElement('img');
+                img.className = 'shortcut-img';
+                const cleanDomain = item.url.replace(/^(?:https?:\/\/)?(?:www\.)?/i, "").split('/')[0];
+                img.src = `https://unavatar.io/${cleanDomain}?fallback=false`;
+
+                img.onload = function() {
+                    placeholder.style.display = 'none';
+                    img.style.display = 'block';
+                };
+
+                iconWrapper.appendChild(placeholder);
+                iconWrapper.appendChild(img);
+
+                const titleDiv = document.createElement('div');
+                titleDiv.className = 'shortcut-title';
+                titleDiv.innerText = item.name;
+
+                itemDiv.appendChild(optionsBtn);
+                itemDiv.appendChild(contextMenu);
+                itemDiv.appendChild(iconWrapper);
+                itemDiv.appendChild(titleDiv);
+
+                wrapper.insertBefore(itemDiv, wrapper.lastElementChild);
+            });
+        }
+
+        function toggleContextMenu(index) {
+            const allMenus = document.querySelectorAll('.context-menu');
+            allMenus.forEach(menu => {
+                if(menu.id !== `menu-${index}`) menu.classList.remove('active');
+            });
+            document.getElementById(`menu-${index}`).classList.toggle('active');
+        }
+
+        window.addEventListener('click', () => {
+            document.querySelectorAll('.context-menu').forEach(menu => menu.classList.remove('active'));
+        });
+
+        function openModal() {
+            editIndex = null;
+            modalTitle.innerText = 'Новый ярлык';
+            modal.classList.add('active');
+            overlay.classList.add('active');
+            document.getElementById('siteName').focus();
+        }
+
+        function openEditModal(index) {
+            editIndex = index;
+            modalTitle.innerText = 'Редактировать ярлык';
+            document.getElementById('siteName').value = shortcuts[index].name;
+            document.getElementById('siteUrl').value = shortcuts[index].url;
+            modal.classList.add('active');
+            overlay.classList.add('active');
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+            overlay.classList.remove('active');
+            document.getElementById('siteName').value = '';
+            document.getElementById('siteUrl').value = '';
+        }
+
+        function saveShortcut() {
+            const name = document.getElementById('siteName').value.trim();
+            let url = document.getElementById('siteUrl').value.trim();
+
+            if (!name || !url) return;
+
+            if (!/^https?:\/\//i.test(url)) {
+                url = 'https://' + url;
+            }
+
+            if (editIndex !== null) {
+                shortcuts[editIndex] = { name, url };
+            } else {
+                shortcuts.push({ name, url });
+            }
+
+            localStorage.setItem('my_shortcuts', JSON.stringify(shortcuts));
+            renderShortcuts();
+            closeModal();
+        }
+
+        function deleteShortcut(index) {
+            shortcuts.splice(index, 1);
+            localStorage.setItem('my_shortcuts', JSON.stringify(shortcuts));
+            renderShortcuts();
+        }
+
+        renderShortcuts();
+    </script>
+</body>
+</html>
