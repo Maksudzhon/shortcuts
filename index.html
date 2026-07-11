@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Shortcuts</title>
+    <title>Ультимативная Кибер-Панель</title>
     <style>
         :root {
             --glow-color: rgba(99, 102, 241, 0.4);
@@ -44,9 +44,7 @@
             gap: 25px;
         }
 
-        /* ========================================== */
-        /* ОБНОВЛЕННЫЙ ПОИСКОВОЙ БЛОК                 */
-        /* ========================================== */
+        /* ПОИСКОВОЙ БЛОК */
         .search-hub {
             width: 100%;
             max-width: 550px;
@@ -183,9 +181,7 @@
             background: #fff;
         }
 
-        /* ========================================== */
-        /* КОНТЕЙНЕР ЯРЛЫКОВ                          */
-        /* ========================================== */
+        /* КОНТЕЙНЕР ЯРЛЫКОВ */
         .shortcuts-container {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(85px, 1fr));
@@ -302,8 +298,6 @@
     <canvas id="webgl-bg"></canvas>
 
     <div class="ui-wrapper">
-        
-        <!-- ОБНОВЛЕННЫЙ ХАБ ПОИСКА -->
         <div class="search-hub">
             <div class="search-main-part">
                 <input type="text" class="search-field" id="searchField" placeholder="Поиск среди сохраненных ссылок..." autocomplete="off">
@@ -313,15 +307,12 @@
                     </svg>
                 </button>
             </div>
-            
-            <!-- Переключатель режима -->
             <div class="mode-container" id="modeContainer">
                 <div class="mode-label">Google</div>
                 <div class="toggle-switch" onclick="toggleSearchMode()"></div>
             </div>
         </div>
 
-        <!-- КОНТЕЙНЕР ЯРЛЫКОВ -->
         <div class="shortcuts-container" id="shortcutsWrapper">
             <div class="shortcut-item add-button" onclick="openModal()">
                 <div class="shortcut-icon-wrapper">
@@ -332,7 +323,6 @@
         </div>
     </div>
 
-    <!-- МОДАЛКА -->
     <div class="overlay" id="overlay" onclick="closeModal()"></div>
     <div class="modal" id="modal">
         <h3 id="modalTitle">Новый ярлык</h3>
@@ -348,7 +338,7 @@
 
     <script>
         // ==========================================
-        // 1. ДВУХРЕЖИМНЫЙ УМНЫЙ ПОИСК
+        // УМНЫЙ ДВУХЪЯЗЫЧНЫЙ ЛИНГВИСТИЧЕСКИЙ ДВИЖОК
         // ==========================================
         const searchField = document.getElementById('searchField');
         const micBtn = document.getElementById('micBtn');
@@ -359,33 +349,57 @@
         let recognition;
         let audioContext, audioAnalyser, dataArray, audioStream;
 
+        // Карта транслитерации для умного сопоставления
+        const rusToLatMap = {
+            'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'e','ж':'zh','з':'z','и':'i','й':'y','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f','х':'kh','ц':'ts','ч':'ch','ш':'sh','щ':'shch','ы':'y','э':'e','ю':'yu','я':'ya'
+        };
+        
+        // Словарь популярных созвучий брендов/технологий
+        const techSlangMap = {
+            'гитхаб': 'github', 'ютюб': 'youtube', 'ютуб': 'youtube', 'гугл': 'google', 
+            'вики': 'wikipedia', 'википедия': 'wikipedia', 'вк': 'vk', 'ватсап': 'whatsapp',
+            'телеграм': 'telegram', 'телега': 'telegram', 'чатгпт': 'chatgpt', 'гпт': 'gpt'
+        };
+
+        function transliterate(text) {
+            return text.split('').map(char => rusToLatMap[char] || char).join('');
+        }
+
         function toggleSearchMode() {
             isGoogleMode = !isGoogleMode;
             modeContainer.classList.toggle('active', isGoogleMode);
-            
-            if (isGoogleMode) {
-                searchField.placeholder = "Поиск в Google...";
-            } else {
-                searchField.placeholder = "Поиск среди сохраненных ссылок...";
-                filterShortcuts(searchField.value); // Возвращаем фильтр, если переключились назад
-            }
+            searchField.placeholder = isGoogleMode ? "Поиск в Google..." : "Поиск среди сохраненных ссылок...";
+            if (!isGoogleMode) filterShortcuts(searchField.value);
             searchField.focus();
         }
 
-        // Живой фильтр для локального поиска
         searchField.addEventListener('input', (e) => {
-            if (!isGoogleMode) {
-                filterShortcuts(e.target.value);
-            }
+            if (!isGoogleMode) filterShortcuts(e.target.value);
         });
 
+        // ФУНКЦИЯ УМНОЙ ФИЛЬТРАЦИИ (Проверяет варианты на RU и EN)
         function filterShortcuts(query) {
             const cleanQuery = query.toLowerCase().trim();
             const items = document.querySelectorAll('.shortcut-item:not(.add-button)');
             
+            if (cleanQuery === '') {
+                items.forEach(item => { item.style.display = 'flex'; item.style.opacity = '1'; });
+                return;
+            }
+
+            // Генерируем альтернативные варианты написания запроса
+            const transQuery = transliterate(cleanQuery);
+            const slangQuery = techSlangMap[cleanQuery] || '';
+
             items.forEach(item => {
                 const title = item.querySelector('.shortcut-title').innerText.toLowerCase();
-                if (title.includes(cleanQuery)) {
+                
+                // Проверяем прямое вхождение, транслит или сленг-словарь
+                const isMatch = title.includes(cleanQuery) || 
+                                title.includes(transQuery) || 
+                               (slangQuery !== '' && title.includes(slangQuery));
+
+                if (isMatch) {
                     item.style.display = 'flex';
                     item.style.opacity = '1';
                 } else {
@@ -395,7 +409,6 @@
             });
         }
 
-        // Отправка в Google по нажатию Enter
         searchField.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' && isGoogleMode) {
                 const query = searchField.value.trim();
@@ -410,22 +423,26 @@
         if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
             recognition = new SpeechRecognition();
-            recognition.continuous = true;
+            recognition.continuous = false; // Отключаем бесконечную запись, чтобы реагировать точечно
             recognition.interimResults = false;
-            recognition.lang = 'ru-RU';
+            recognition.lang = 'ru-RU'; // Базовый язык русский, но наша логика его адаптирует
 
             recognition.onresult = (event) => {
-                const resultText = event.results[event.results.length - 1][0].transcript.trim();
+                let resultText = event.results[0][0].transcript.trim();
+                
+                // Умная нормализация текста (убираем точку в конце, если браузер её добавил)
+                if (resultText.endsWith('.')) resultText = resultText.slice(0, -1);
+                
                 searchField.value = resultText;
                 
                 if (isGoogleMode) {
-                    // В режиме Google отправляем запрос при остановке
                     stopRecordingLogic();
                     window.open('https://www.google.com/search?q=' + encodeURIComponent(resultText), '_blank');
                     searchField.value = '';
                 } else {
-                    // В локальном режиме сразу фильтруем
+                    // В локальном поиске мгновенно прогоняем через умный кросс-языковой фильтр
                     filterShortcuts(resultText);
+                    stopRecordingLogic();
                 }
             };
 
@@ -444,7 +461,7 @@
             if (!recognition) return;
             isRecording = true;
             micBtn.classList.add('recording');
-            searchField.placeholder = "Слушаю...";
+            searchField.placeholder = "Слушаю вас...";
             recognition.start();
 
             navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
@@ -455,7 +472,7 @@
                 audioAnalyser.fftSize = 64;
                 dataArray = new Uint8Array(audioAnalyser.frequencyBinCount);
                 source.connect(audioAnalyser);
-            }).catch(err => console.log("Микрофон недоступен для 3D-анимации."));
+            }).catch(() => console.log("Микрофон заблокирован для 3D волн"));
         }
 
         function stopRecordingLogic() {
@@ -464,14 +481,12 @@
             micBtn.classList.remove('recording');
             searchField.placeholder = isGoogleMode ? "Поиск в Google..." : "Поиск среди сохраненных ссылок...";
             if (recognition) recognition.stop();
-            
             if (audioStream) audioStream.getTracks().forEach(track => track.stop());
             audioAnalyser = null;
         }
 
-
         // ==========================================
-        // 2. ИНТЕРАКТИВНЫЙ 3D КВАЗАР (THREE.JS)
+        // ТРЁХМЕРНЫЙ ФОН КВАЗАРА (THREE.JS)
         // ==========================================
         const canvas = document.querySelector('#webgl-bg');
         const scene = new THREE.Scene();
@@ -550,7 +565,7 @@
 
 
         // ==========================================
-        // 3. СИСТЕМА ЯРЛЫКОВ (DOCK SYSTEM)
+        // ХРАНИЛИЩЕ ЯРЛЫКОВ (LOCALSTORAGE)
         // ==========================================
         const wrapper = document.getElementById('shortcutsWrapper');
         const modal = document.getElementById('modal');
@@ -612,7 +627,6 @@
                 wrapper.insertBefore(itemDiv, wrapper.lastElementChild);
             });
             
-            // Если в поиске что-то было введено во время перерендера — сохраняем фильтр
             if(!isGoogleMode) filterShortcuts(searchField.value);
         }
 
