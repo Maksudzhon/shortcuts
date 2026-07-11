@@ -3,13 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ультимативная Кибер-Панель</title>
+    <title>Shortcuts</title>
     <style>
         :root {
             --glow-color: rgba(99, 102, 241, 0.4);
             --bg-glass: rgba(8, 8, 14, 0.45);
             --border-glass: rgba(255, 255, 255, 0.07);
             --accent: #6366f1;
+            --record-color: #ef4444;
         }
 
         html, body {
@@ -40,11 +41,11 @@
             justify-content: center;
             box-sizing: border-box;
             padding: 20px;
-            gap: 30px;
+            gap: 25px;
         }
 
         /* ========================================== */
-        /* ПРОФЕССИОНАЛЬНЫЙ ПОИСКОВОЙ БЛОК            */
+        /* ОБНОВЛЕННЫЙ ПОИСКОВОЙ БЛОК                 */
         /* ========================================== */
         .search-hub {
             width: 100%;
@@ -57,9 +58,11 @@
             border: 1px solid var(--border-glass);
             box-shadow: 0 30px 60px rgba(0,0,0,0.6);
             display: flex;
-            flex-direction: column;
-            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
             transition: all 0.3s ease;
+            box-sizing: border-box;
         }
 
         .search-hub:focus-within {
@@ -67,24 +70,12 @@
             box-shadow: 0 0 25px rgba(99, 102, 241, 0.25);
         }
 
-        .search-input-wrapper {
+        .search-main-part {
             display: flex;
             align-items: center;
             gap: 12px;
-        }
-
-        /* Индикатор текущего движка */
-        .search-badge {
-            background: rgba(99, 102, 241, 0.15);
-            color: #a5b4fc;
-            padding: 6px 12px;
-            border-radius: 10px;
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            border: 1px solid rgba(99, 102, 241, 0.3);
-            letter-spacing: 0.5px;
-            white-space: nowrap;
+            flex-grow: 1;
+            position: relative;
         }
 
         .search-field {
@@ -95,31 +86,102 @@
             color: #fff;
             font-size: 16px;
             font-weight: 500;
+            padding-right: 35px;
         }
 
         .search-field::placeholder {
             color: #4b5563;
         }
 
-        /* Подсказки по префиксам */
-        .search-hints {
-            display: flex;
-            gap: 12px;
-            font-size: 11px;
-            color: #6b7280;
-            overflow-x: auto;
-            white-space: nowrap;
-            padding-bottom: 2px;
-        }
-        .search-hints::-webkit-scrollbar { height: 0px; }
-
-        .hint-tag {
+        .mic-btn {
+            position: absolute;
+            right: 0;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-glass);
             cursor: pointer;
-            transition: color 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s ease;
         }
-        .hint-tag:hover { color: #9ca3af; }
-        .hint-tag span { color: var(--accent); font-weight: bold; }
 
+        .mic-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--accent);
+        }
+
+        .mic-btn svg { width: 14px; height: 14px; fill: #a0a0aa; }
+
+        .mic-btn.recording {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: var(--record-color);
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.5);
+            animation: pulse-mic 1.5s infinite;
+        }
+        .mic-btn.recording svg { fill: var(--record-color); }
+
+        @keyframes pulse-mic {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+
+        /* ТУМБЛЕР РЕЖИМА GOOGLE */
+        .mode-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
+            padding-left: 15px;
+        }
+
+        .mode-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: color 0.3s;
+        }
+
+        .mode-container.active .mode-label {
+            color: #a5b4fc;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 36px;
+            height: 20px;
+            background: #1f1f2e;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .toggle-switch::before {
+            content: '';
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #a0a0aa;
+            top: 2px;
+            left: 3px;
+            transition: transform 0.3s, background 0.3s;
+        }
+
+        .mode-container.active .toggle-switch {
+            background: var(--accent);
+        }
+
+        .mode-container.active .toggle-switch::before {
+            transform: translateX(16px);
+            background: #fff;
+        }
 
         /* ========================================== */
         /* КОНТЕЙНЕР ЯРЛЫКОВ                          */
@@ -139,6 +201,7 @@
             -webkit-backdrop-filter: blur(30px);
             border: 1px solid var(--border-glass);
             box-shadow: 0 40px 90px rgba(0, 0, 0, 0.7);
+            box-sizing: border-box;
         }
 
         .shortcuts-container::-webkit-scrollbar { width: 6px; }
@@ -147,7 +210,7 @@
         .shortcut-item {
             display: flex; flex-direction: column; align-items: center;
             position: relative; color: #a0a0aa; font-size: 12px; font-weight: 500;
-            cursor: pointer; transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), color 0.25s;
+            cursor: pointer; transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), color 0.25s, opacity 0.25s;
         }
         .shortcut-item:hover { color: #ffffff; transform: translateY(-6px) scale(1.03); }
 
@@ -171,7 +234,6 @@
         .shortcut-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 600; color: white; }
         .shortcut-title { text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; padding: 0 2px; }
 
-        /* Три точки */
         .options-btn {
             position: absolute; top: -6px; right: -2px;
             width: 22px; height: 22px; border-radius: 50%;
@@ -182,7 +244,6 @@
         .shortcut-item:hover .options-btn { opacity: 1; }
         .options-btn:hover { color: #fff; background: var(--accent); border-color: #6366f1; box-shadow: 0 0 10px var(--glow-color); }
 
-        /* Контекстное меню */
         .context-menu {
             display: none; position: absolute; top: 22px; right: -2px;
             background: #09090f; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 12px;
@@ -195,7 +256,6 @@
         .context-menu-item.delete { color: #f87171; }
         .context-menu-item.delete:hover { background: rgba(248, 113, 113, 0.15); }
 
-        /* Добавить кнопка */
         .add-button .shortcut-icon-wrapper { border: 1px dashed rgba(255, 255, 255, 0.3); background: transparent; box-shadow: none; }
         .add-button:hover .shortcut-icon-wrapper { border-style: solid; border-color: #ffffff; background: rgba(255, 255, 255, 0.05); }
         .add-button .plus-sign { font-size: 24px; color: #a0a0aa; }
@@ -215,7 +275,6 @@
             background: #11111a; border: 1px solid rgba(255, 255, 255, 0.08); color: #fff;
             border-radius: 12px; font-size: 14px; outline: none;
         }
-        .modal input:focus { border-color: var(--accent); box-shadow: 0 0 10px rgba(99, 102, 241, 0.2); }
         .modal-buttons { display: flex; gap: 10px; justify-content: space-between; margin-top: 24px; }
         .modal button { flex: 1; padding: 12px; font-size: 14px; font-weight: 600; border-radius: 12px; cursor: pointer; border: none; }
         .save-btn { background: #4f46e5; color: white; }
@@ -227,15 +286,13 @@
         }
         .overlay.active { display: block; }
 
-        /* ========================================== */
-        /* RESPONSIVE (АДАПТИВНОСТЬ)                  */
-        /* ========================================== */
         @media (max-width: 600px) {
             .shortcuts-container { grid-template-columns: repeat(auto-fill, minmax(75px, 1fr)); gap: 16px; padding: 20px; }
             .shortcut-item { width: 75px; }
             .shortcut-icon-wrapper { width: 50px; height: 50px; border-radius: 14px; }
             .options-btn { opacity: 1; top: -4px; right: -4px; width: 20px; height: 20px; }
-            .search-hub { padding: 12px 16px; }
+            .search-hub { padding: 12px 16px; flex-direction: column; align-items: stretch; gap: 10px; }
+            .mode-container { border-left: none; padding-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 8px; justify-content: space-between; }
             .search-field { font-size: 14px; }
         }
     </style>
@@ -246,21 +303,25 @@
 
     <div class="ui-wrapper">
         
-        <!-- ПРОФЕССИОНАЛЬНЫЙ ХАБ ПОИСКА -->
+        <!-- ОБНОВЛЕННЫЙ ХАБ ПОИСКА -->
         <div class="search-hub">
-            <div class="search-input-wrapper">
-                <div class="search-badge" id="searchEngineBadge">Google</div>
-                <input type="text" class="search-field" id="searchField" placeholder="Введите поисковый запрос или команду..." autocomplete="off">
+            <div class="search-main-part">
+                <input type="text" class="search-field" id="searchField" placeholder="Поиск среди сохраненных ссылок..." autocomplete="off">
+                <button class="mic-btn" id="micBtn" title="Голосовой поиск">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/>
+                    </svg>
+                </button>
             </div>
-            <div class="search-hints">
-                <div class="hint-tag" onclick="setSearchPrefix('g/')"><span>g/</span> GitHub</div>
-                <div class="hint-tag" onclick="setSearchPrefix('yt/')"><span>yt/</span> YouTube</div>
-                <div class="hint-tag" onclick="setSearchPrefix('gpt/')"><span>gpt/</span> ChatGPT</div>
-                <div class="hint-tag" onclick="setSearchPrefix('w/')"><span>w/</span> Wikipedia</div>
+            
+            <!-- Переключатель режима -->
+            <div class="mode-container" id="modeContainer">
+                <div class="mode-label">Google</div>
+                <div class="toggle-switch" onclick="toggleSearchMode()"></div>
             </div>
         </div>
 
-        <!-- КАНВАСР ПАНЕЛИ -->
+        <!-- КОНТЕЙНЕР ЯРЛЫКОВ -->
         <div class="shortcuts-container" id="shortcutsWrapper">
             <div class="shortcut-item add-button" onclick="openModal()">
                 <div class="shortcut-icon-wrapper">
@@ -276,7 +337,7 @@
     <div class="modal" id="modal">
         <h3 id="modalTitle">Новый ярлык</h3>
         <input type="text" id="siteName" placeholder="Название">
-        <input type="text" id="siteUrl" placeholder="Ссылка (например, google.com)">
+        <input type="text" id="siteUrl" placeholder="Ссылка">
         <div class="modal-buttons">
             <button class="cancel-btn" onclick="closeModal()">Отмена</button>
             <button class="save-btn" onclick="saveShortcut()">Сохранить</button>
@@ -287,65 +348,125 @@
 
     <script>
         // ==========================================
-        // 1. ПРОФЕССИОНАЛЬНЫЙ СУПЕР-ПОИСК
+        // 1. ДВУХРЕЖИМНЫЙ УМНЫЙ ПОИСК
         // ==========================================
         const searchField = document.getElementById('searchField');
-        const engineBadge = document.getElementById('searchEngineBadge');
+        const micBtn = document.getElementById('micBtn');
+        const modeContainer = document.getElementById('modeContainer');
 
-        // Мапа префиксов и URL систем
-        const engines = {
-            google: { name: 'Google', url: 'https://www.google.com/search?q=' },
-            github: { name: 'GitHub', url: 'https://github.com/search?q=' },
-            youtube: { name: 'YouTube', url: 'https://www.youtube.com/results?search_query=' },
-            chatgpt: { name: 'ChatGPT', url: 'https://chatgpt.com/?q=' },
-            wikipedia: { name: 'Wikipedia', url: 'https://ru.wikipedia.org/w/index.php?search=' }
-        };
+        let isGoogleMode = false;
+        let isRecording = false;
+        let recognition;
+        let audioContext, audioAnalyser, dataArray, audioStream;
 
-        let currentEngine = 'google';
-
-        searchField.addEventListener('input', (e) => {
-            const value = e.target.value.toLowerCase().trim();
+        function toggleSearchMode() {
+            isGoogleMode = !isGoogleMode;
+            modeContainer.classList.toggle('active', isGoogleMode);
             
-            // Автоматическое переключение движка по префиксам
-            if (value.startsWith('g/')) { changeEngine('github'); }
-            else if (value.startsWith('yt/')) { changeEngine('youtube'); }
-            else if (value.startsWith('gpt/')) { changeEngine('chatgpt'); }
-            else if (value.startsWith('w/')) { changeEngine('wikipedia'); }
-            else if (!value.includes('/')) { changeEngine('google'); }
+            if (isGoogleMode) {
+                searchField.placeholder = "Поиск в Google...";
+            } else {
+                searchField.placeholder = "Поиск среди сохраненных ссылок...";
+                filterShortcuts(searchField.value); // Возвращаем фильтр, если переключились назад
+            }
+            searchField.focus();
+        }
+
+        // Живой фильтр для локального поиска
+        searchField.addEventListener('input', (e) => {
+            if (!isGoogleMode) {
+                filterShortcuts(e.target.value);
+            }
         });
 
-        searchField.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                let query = searchField.value;
-                
-                // Отрезаем префикс перед отправкой
-                if (query.match(/^(g|yt|gpt|w)\//i)) {
-                    query = query.replace(/^(g|yt|gpt|w)\//i, '');
+        function filterShortcuts(query) {
+            const cleanQuery = query.toLowerCase().trim();
+            const items = document.querySelectorAll('.shortcut-item:not(.add-button)');
+            
+            items.forEach(item => {
+                const title = item.querySelector('.shortcut-title').innerText.toLowerCase();
+                if (title.includes(cleanQuery)) {
+                    item.style.display = 'flex';
+                    item.style.opacity = '1';
+                } else {
+                    item.style.display = 'none';
+                    item.style.opacity = '0';
                 }
+            });
+        }
 
-                if (query.trim() !== '') {
-                    window.open(engines[currentEngine].url + encodeURIComponent(query), '_blank');
+        // Отправка в Google по нажатию Enter
+        searchField.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && isGoogleMode) {
+                const query = searchField.value.trim();
+                if (query !== '') {
+                    window.open('https://www.google.com/search?q=' + encodeURIComponent(query), '_blank');
                     searchField.value = '';
-                    changeEngine('google');
                 }
             }
         });
 
-        function changeEngine(key) {
-            currentEngine = key;
-            engineBadge.innerText = engines[key].name;
-            // Динамический цвет бэджа под систему
-            if(key === 'github') engineBadge.style.borderColor = '#24292e';
-            else if(key === 'youtube') engineBadge.style.borderColor = '#ef4444';
-            else if(key === 'chatgpt') engineBadge.style.borderColor = '#10b981';
-            else if(key === 'wikipedia') engineBadge.style.borderColor = '#9ca3af';
-            else engineBadge.style.borderColor = 'rgba(99, 102, 241, 0.4)';
+        // Инициализация Speech Recognition
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = false;
+            recognition.lang = 'ru-RU';
+
+            recognition.onresult = (event) => {
+                const resultText = event.results[event.results.length - 1][0].transcript.trim();
+                searchField.value = resultText;
+                
+                if (isGoogleMode) {
+                    // В режиме Google отправляем запрос при остановке
+                    stopRecordingLogic();
+                    window.open('https://www.google.com/search?q=' + encodeURIComponent(resultText), '_blank');
+                    searchField.value = '';
+                } else {
+                    // В локальном режиме сразу фильтруем
+                    filterShortcuts(resultText);
+                }
+            };
+
+            recognition.onend = () => { stopRecordingLogic(); };
+            recognition.onerror = (e) => { console.error(e); stopRecordingLogic(); };
+        } else {
+            micBtn.style.display = 'none';
         }
 
-        function setSearchPrefix(prefix) {
-            searchField.value = prefix;
-            searchField.focus();
-            searchField.dispatchEvent(new Event('input'));
+        micBtn.addEventListener('click', () => {
+            if (!isRecording) startRecordingLogic();
+            else stopRecordingLogic();
+        });
+
+        function startRecordingLogic() {
+            if (!recognition) return;
+            isRecording = true;
+            micBtn.classList.add('recording');
+            searchField.placeholder = "Слушаю...";
+            recognition.start();
+
+            navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+                audioStream = stream;
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const source = audioContext.createMediaStreamSource(stream);
+                audioAnalyser = audioContext.createAnalyser();
+                audioAnalyser.fftSize = 64;
+                dataArray = new Uint8Array(audioAnalyser.frequencyBinCount);
+                source.connect(audioAnalyser);
+            }).catch(err => console.log("Микрофон недоступен для 3D-анимации."));
+        }
+
+        function stopRecordingLogic() {
+            if (!isRecording) return;
+            isRecording = false;
+            micBtn.classList.remove('recording');
+            searchField.placeholder = isGoogleMode ? "Поиск в Google..." : "Поиск среди сохраненных ссылок...";
+            if (recognition) recognition.stop();
+            
+            if (audioStream) audioStream.getTracks().forEach(track => track.stop());
+            audioAnalyser = null;
         }
 
 
@@ -361,7 +482,6 @@
         renderer.setSize(window.innerWidth, window.innerHeight);
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-        // Основное квантовое облако (Вихрь)
         const particleCount = 2000;
         const positions = new Float32Array(particleCount * 3);
         const colors = new Float32Array(particleCount * 3);
@@ -386,24 +506,10 @@
         const vortex = new THREE.Points(geometry, material);
         scene.add(vortex);
 
-        // ОТЛИЧИТЕЛЬНАЯ ФИЧА: Энергетическое ядро (Сингулярность) в центре
         const coreGeo = new THREE.SphereGeometry(0.6, 32, 32);
         const coreMat = new THREE.MeshBasicMaterial({ color: 0x6366f1, wireframe: true, transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending });
         const coreMesh = new THREE.Mesh(coreGeo, coreMat);
         scene.add(coreMesh);
-
-        // Анализатор аудио (микрофон/музыка по клику)
-        let audioAnalyser;
-        window.addEventListener('click', () => {
-            if (audioAnalyser) return;
-            navigator.mediaDevices.getUserMedia({ audio: true, video: false }).then(stream => {
-                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-                const source = audioContext.createMediaStreamSource(stream);
-                audioAnalyser = audioContext.createAnalyser();
-                audioAnalyser.fftSize = 64;
-                source.connect(audioAnalyser);
-            }).catch(e => console.log("Аудиоинтерфейс не активирован. Работает авто-пульсация."));
-        }, { once: true });
 
         let targetX = 0, targetY = 0;
         window.addEventListener('mousemove', (e) => {
@@ -419,14 +525,13 @@
             coreMesh.rotation.x = time * 0.3;
             coreMesh.rotation.y = -time * 0.2;
 
-            // Логика пульсации ядра (или от звука, или математическая авто-пульсация)
             let scaleFactor = 1 + Math.sin(time * 4) * 0.15;
-            if (audioAnalyser) {
-                const dataArray = new Uint8Array(audioAnalyser.frequencyBinCount);
+            
+            if (isRecording && audioAnalyser && dataArray) {
                 audioAnalyser.getByteFrequencyData(dataArray);
                 const avgVolume = dataArray.reduce((a, b) => a + b, 0) / dataArray.length;
-                scaleFactor = 1 + (avgVolume / 120);
-                material.size = 0.04 + (avgVolume / 2000);
+                scaleFactor = 1 + (avgVolume / 90);
+                material.size = 0.04 + (avgVolume / 1500);
             }
             coreMesh.scale.set(scaleFactor, scaleFactor, scaleFactor);
 
@@ -445,7 +550,7 @@
 
 
         // ==========================================
-        // 3. БЕЗЛИМИТНЫЕ ШОРТКАТЫ (DOCK SYSTEM)
+        // 3. СИСТЕМА ЯРЛЫКОВ (DOCK SYSTEM)
         // ==========================================
         const wrapper = document.getElementById('shortcutsWrapper');
         const modal = document.getElementById('modal');
@@ -506,6 +611,9 @@
                 itemDiv.appendChild(optionsBtn); itemDiv.appendChild(contextMenu); itemDiv.appendChild(iconWrapper); itemDiv.appendChild(titleDiv);
                 wrapper.insertBefore(itemDiv, wrapper.lastElementChild);
             });
+            
+            // Если в поиске что-то было введено во время перерендера — сохраняем фильтр
+            if(!isGoogleMode) filterShortcuts(searchField.value);
         }
 
         function toggleContextMenu(index) {
