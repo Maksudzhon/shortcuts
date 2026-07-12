@@ -7,8 +7,8 @@
     <style>
         :root {
             --glow-color: rgba(6, 182, 212, 0.4);
-            --bg-glass: rgba(6, 10, 18, 0.55);
-            --border-glass: rgba(6, 182, 212, 0.15);
+            --bg-glass: rgba(6, 10, 18, 0.65);
+            --border-glass: rgba(6, 182, 212, 0.2);
             --accent: #06b6d4;
             --record-color: #ef4444;
         }
@@ -56,9 +56,9 @@
             letter-spacing: 2px;
             text-shadow: 0 0 8px var(--glow-color);
             background: rgba(6, 182, 212, 0.03);
-            padding: 10px 20px;
+            padding: 12px 20px;
             border-radius: 10px;
-            border: 1px solid rgba(6, 182, 212, 0.1);
+            border: 1px solid var(--border-glass);
             box-sizing: border-box;
         }
         .hud-status-pulse {
@@ -107,6 +107,7 @@
             font-size: 15px;
             font-family: inherit;
             padding-right: 40px;
+            box-sizing: border-box;
         }
         .search-field::placeholder { color: #334155; }
 
@@ -115,28 +116,30 @@
             right: 0;
             display: flex;
             align-items: center;
+            justify-content: center;
         }
 
         .control-btn {
-            width: 32px; height: 32px;
-            border-radius: 4px;
+            width: 34px; height: 34px;
+            border-radius: 6px;
             background: rgba(6, 182, 212, 0.05);
             border: 1px solid var(--border-glass);
             cursor: pointer;
             display: flex; align-items: center; justify-content: center;
             transition: all 0.2s;
+            padding: 0;
         }
         .control-btn:hover { background: rgba(6, 182, 212, 0.2); border-color: var(--accent); box-shadow: 0 0 8px var(--glow-color); }
-        .control-btn svg { width: 14px; height: 14px; fill: var(--accent); }
+        .control-btn svg { width: 16px; height: 16px; fill: var(--accent); display: block; }
 
         .mic-btn.recording {
             background: rgba(239, 68, 68, 0.2); border-color: var(--record-color);
-            box-shadow: 0 0 12px rgba(239, 68, 68, 0.4); animation: pulse-mic 1.5s infinite;
+            box-shadow: 0 0 12px rgba(239, 68, 68, 0.4);
         }
         .mic-btn.recording svg { fill: var(--record-color); }
 
-        .mode-container { display: flex; align-items: center; gap: 8px; border-left: 1px solid rgba(6, 182, 212, 0.2); padding-left: 15px; }
-        .mode-label { font-size: 11px; font-weight: 600; color: #475569; text-transform: uppercase; }
+        .mode-container { display: flex; align-items: center; gap: 8px; border-left: 1px solid rgba(6, 182, 212, 0.2); padding-left: 15px; flex-shrink: 0; }
+        .mode-label { font-size: 11px; font-weight: 600; color: #475569; text-transform: uppercase; letter-spacing: 1px; }
         .mode-container.active .mode-label { color: var(--accent); text-shadow: 0 0 5px var(--glow-color); }
         .toggle-switch { position: relative; width: 34px; height: 18px; background: #0f172a; border-radius: 4px; border: 1px solid rgba(6, 182, 212, 0.3); cursor: pointer; }
         .toggle-switch::before { content: ''; position: absolute; width: 10px; height: 10px; background: #475569; top: 3px; left: 3px; transition: transform 0.2s; }
@@ -144,7 +147,7 @@
         .mode-container.active .toggle-switch::before { transform: translateX(16px); background: var(--accent); box-shadow: 0 0 5px var(--accent); }
 
         /* КАТЕГОРИИ */
-        .categories-bar { display: flex; gap: 8px; width: 100%; max-width: 800px; overflow-x: auto; padding: 4px 0; }
+        .categories-bar { display: flex; gap: 8px; width: 100%; max-width: 800px; overflow-x: auto; padding: 4px 0; box-sizing: border-box; }
         .categories-bar::-webkit-scrollbar { height: 0px; }
         .cat-chip {
             padding: 6px 14px; border-radius: 4px; background: rgba(6, 182, 212, 0.02);
@@ -213,13 +216,14 @@
         .modal {
             display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
             background: #060a12; padding: 25px; border-radius: 12px; box-shadow: 0 0 30px rgba(6, 182, 212, 0.3);
-            z-index: 10; border: 1px solid var(--accent); width: 90%; max-width: 300px;
+            z-index: 10; border: 1px solid var(--accent); width: 90%; max-width: 320px; box-sizing: border-box;
         }
         .modal.active { display: block; }
         .modal h3 { margin: 0 0 15px 0; font-size: 14px; color: var(--accent); text-align: center; letter-spacing: 1px;}
         .modal input {
-            display: block; margin-bottom: 12px; padding: 10px 14px; width: calc(100% - 28px);
+            display: block; margin-bottom: 12px; padding: 10px 14px; width: 100%;
             background: #020408; border: 1px solid rgba(6, 182, 212, 0.3); color: #fff; border-radius: 4px; font-size: 13px; outline: none; font-family: inherit;
+            box-sizing: border-box;
         }
         .modal input:focus { border-color: var(--accent); box-shadow: 0 0 8px var(--glow-color); }
         .modal-buttons { display: flex; gap: 10px; margin-top: 20px; }
@@ -335,13 +339,12 @@
 
     <script>
         // ==========================================
-        // УМНЫЙ АУДИО-ДВИЖОК JARVIS (Синтез + Звуковые эффекты)
+        // УМНЫЙ АУДИО-ДВИЖОК JARVIS
         // ==========================================
         let audioCtx = null;
 
         function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
 
-        // Синтезатор футуристических кликов (генерация звука кодом)
         function playSound(type) {
             try {
                 initAudio();
@@ -370,17 +373,29 @@
             } catch(e){}
         }
 
-        // Речевой модуль Джарвиса
-        function speak(text) {
+        // Улучшенный и более приятный речевой модуль Джарвиса
+        function speak(text, callback) {
             if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel(); // Прерываем прошлую фразу
+                window.speechSynthesis.cancel();
                 const utterance = new SpeechSynthesisUtterance(text);
-                utterance.lang = 'ru-RU'; utterance.rate = 1.05; utterance.pitch = 0.85; // Низкий, солидный голос
+                utterance.lang = 'ru-RU'; 
+                utterance.rate = 1.0; 
+                utterance.pitch = 0.95; // Оптимальный глубокий тембр без хрипоты
+
+                // Подбор лучшего встроенного голоса
+                const voices = window.speechSynthesis.getVoices();
+                const preferredVoice = voices.find(v => v.lang.includes('RU') && (v.name.includes('Google') || v.name.includes('Premium')));
+                if (preferredVoice) utterance.voice = preferredVoice;
+
+                if (callback) {
+                    utterance.onend = callback;
+                }
                 window.speechSynthesis.speak(utterance);
+            } else if (callback) {
+                callback();
             }
         }
 
-        // Приветствие системы при первом клике по экрану
         window.addEventListener('click', function welcome() {
             speak("Система запущена. С возвращением, сэр.");
             window.removeEventListener('click', welcome);
@@ -467,10 +482,11 @@
             }
         });
 
-        // ГОЛОС
+        // ГОЛОСОВОЙ ВВОД БЕЗ ЗАПИСИ ГОЛОСА РОБОТА
         if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
             recognition = new SpeechRecognition(); recognition.continuous = false; recognition.lang = 'ru-RU';
+            
             recognition.onresult = (e) => {
                 let res = e.results[0][0].transcript.trim();
                 if (res.endsWith('.')) res = res.slice(0, -1);
@@ -487,21 +503,32 @@
         micBtn.addEventListener('click', () => { if (!isRecording) startRecording(); else stopRecording(); });
 
         function startRecording() {
-            playSound('action'); isRecording = true; micBtn.classList.add('recording'); searchField.placeholder = "Прослушивание окружения...";
-            speak("Слушаю команду.");
-            if (recognition) recognition.start();
-            navigator.mediaDevices.getUserMedia({ audio: true }).then(res => {
-                audioStream = res;
-                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-                const source = audioContext.createMediaStreamSource(res);
-                audioAnalyser = audioContext.createAnalyser(); source.connect(audioAnalyser);
-                audioAnalyser.fftSize = 64; dataArray = new Uint8Array(audioAnalyser.frequencyBinCount);
-            }).catch(()=>{});
+            playSound('action'); 
+            isRecording = true; 
+            micBtn.classList.add('recording'); 
+            searchField.value = ""; // Сразу очищаем поле ввода
+            searchField.placeholder = "Слушаю команду...";
+            
+            // Включаем микрофон только ПОСЛЕ того, как робот закончит фразу
+            speak("Слушаю команду", () => {
+                if (isRecording && recognition) {
+                    recognition.start();
+                    navigator.mediaDevices.getUserMedia({ audio: true }).then(res => {
+                        audioStream = res;
+                        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                        const source = audioContext.createMediaStreamSource(res);
+                        audioAnalyser = audioContext.createAnalyser(); source.connect(audioAnalyser);
+                        audioAnalyser.fftSize = 64; dataArray = new Uint8Array(audioAnalyser.frequencyBinCount);
+                    }).catch(()=>{});
+                }
+            });
         }
+        
         function stopRecording() {
             if (!isRecording) return; isRecording = false; micBtn.classList.remove('recording');
             searchField.placeholder = isGoogleMode ? "Глобальный поиск в Google..." : "Поиск среди сохраненных ссылок...";
-            if (recognition) recognition.stop(); if (audioStream) audioStream.getTracks().forEach(t => t.stop()); audioAnalyser = null;
+            if (recognition) try { recognition.stop(); } catch(e){} 
+            if (audioStream) audioStream.getTracks().forEach(t => t.stop()); audioAnalyser = null;
         }
 
         // ЖУРНАЛ (ЗАМЕТКИ)
@@ -517,11 +544,21 @@
             if(show) speak("Бортовой журнал развернут.");
         }
 
-        // ХРАНИЛИЩЕ
+        // ХРАНИЛИЩЕ И СОХРАНЕНИЕ ПО ENTER
         const wrapper = document.getElementById('shortcutsWrapper');
         const modal = document.getElementById('modal');
         let shortcuts = JSON.parse(localStorage.getItem('my_shortcuts')) || [];
         let editIndex = null;
+
+        // Привязка Enter к полям ввода в модальном окне
+        ['siteName', 'siteUrl', 'siteCat'].forEach(id => {
+            document.getElementById(id).addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    saveShortcut();
+                }
+            });
+        });
 
         function renderShortcuts() {
             wrapper.querySelectorAll('.shortcut-item:not(.add-button)').forEach(item => item.remove());
@@ -543,7 +580,6 @@
                 });
                 itemDiv.addEventListener('mouseenter', () => playSound('hover'));
 
-                // ДРАГ-ЭНД-ДРОП
                 itemDiv.addEventListener('dragstart', (e) => { itemDiv.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; });
                 itemDiv.addEventListener('dragend', () => { itemDiv.classList.remove('dragging'); saveNewOrder(); });
 
@@ -568,7 +604,6 @@
                 placeholder.style.background = `linear-gradient(135deg, hsl(${(charCode * 25) % 360}, 60%, 25%), #020408)`;
                 placeholder.innerText = item.name.charAt(0).toUpperCase();
 
-                // ЧЕТКИЕ ИКОНКИ
                 const img = document.createElement('img'); img.className = 'shortcut-img';
                 const domain = item.url.replace(/^(?:https?:\/\/)?(?:www\.)?/i, "").split('/')[0];
                 img.src = `https://www.google.com/s2/favicons?domain=${domain}&sz=128`;
@@ -605,7 +640,6 @@
             filterShortcuts(searchField.value);
         }
 
-        // GRID SORTING
         wrapper.addEventListener('dragover', e => {
             e.preventDefault();
             const dragging = document.querySelector('.dragging');
@@ -638,17 +672,18 @@
         }
         window.addEventListener('click', () => document.querySelectorAll('.context-menu').forEach(m => m.classList.remove('active')));
 
-        function openModal() { playSound('action'); editIndex = null; document.getElementById('modalTitle').innerText = 'Инициализация матрицы'; modal.classList.add('active'); document.getElementById('overlay').classList.add('active'); }
+        function openModal() { playSound('action'); editIndex = null; document.getElementById('modalTitle').innerText = 'Инициализация матрицы'; modal.classList.add('active'); document.getElementById('overlay').classList.add('active'); setTimeout(() => document.getElementById('siteName').focus(), 50); }
         function openEditModal(idx) { playSound('action'); editIndex = idx; document.getElementById('modalTitle').innerText = 'Коррекция параметров'; document.getElementById('siteName').value = shortcuts[idx].name; document.getElementById('siteUrl').value = shortcuts[idx].url; document.getElementById('siteCat').value = shortcuts[idx].category || ''; modal.classList.add('active'); document.getElementById('overlay').classList.add('active'); }
         function closeModal() { modal.classList.remove('active'); document.getElementById('siteName').value = ''; document.getElementById('siteUrl').value = ''; document.getElementById('siteCat').value = ''; }
         function closeAllPanels() { closeModal(); toggleNotes(false); document.getElementById('overlay').classList.remove('active'); }
 
         function saveShortcut() {
-            playSound('action');
             const name = document.getElementById('siteName').value.trim();
             let url = document.getElementById('siteUrl').value.trim();
             const category = document.getElementById('siteCat').value.trim();
             if (!name || !url) return;
+            
+            playSound('action');
             if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
 
             if (editIndex !== null) { shortcuts[editIndex] = { name, url, category }; speak("Параметры изменены."); }
@@ -660,7 +695,6 @@
 
         function deleteShortcut(idx) { playSound('action'); shortcuts.splice(idx, 1); localStorage.setItem('my_shortcuts', JSON.stringify(shortcuts)); speak("Удалено."); renderShortcuts(); }
 
-        // БЭКАПЫ
         function exportData() {
             playSound('action'); speak("Выгружаю матрицы данных.");
             const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ shortcuts, notes: localStorage.getItem('cyber_notes_data') }));
@@ -735,6 +769,9 @@
         animate();
 
         window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+
+        // Первичная подгрузка голосов для стабильного старта речевого движка
+        if ('speechSynthesis' in window) { window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices(); }
 
         renderShortcuts();
     </script>
