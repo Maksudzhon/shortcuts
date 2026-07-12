@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Shortcuts</title>
+    <title>Ультимативная Кибер-Панель PRO</title>
     <style>
         :root {
             --glow-color: rgba(99, 102, 241, 0.4);
@@ -11,6 +11,7 @@
             --border-glass: rgba(255, 255, 255, 0.07);
             --accent: #6366f1;
             --record-color: #ef4444;
+            --success: #10b981;
         }
 
         html, body {
@@ -41,16 +42,16 @@
             justify-content: center;
             box-sizing: border-box;
             padding: 20px;
-            gap: 25px;
+            gap: 20px;
         }
 
         /* ПОИСКОВОЙ БЛОК */
         .search-hub {
             width: 100%;
-            max-width: 550px;
+            max-width: 600px;
             background: var(--bg-glass);
             border-radius: 20px;
-            padding: 16px 20px;
+            padding: 14px 20px;
             backdrop-filter: blur(30px);
             -webkit-backdrop-filter: blur(30px);
             border: 1px solid var(--border-glass);
@@ -59,13 +60,7 @@
             align-items: center;
             justify-content: space-between;
             gap: 15px;
-            transition: all 0.3s ease;
             box-sizing: border-box;
-        }
-
-        .search-hub:focus-within {
-            border-color: var(--accent);
-            box-shadow: 0 0 25px rgba(99, 102, 241, 0.25);
         }
 
         .search-main-part {
@@ -84,212 +79,163 @@
             color: #fff;
             font-size: 16px;
             font-weight: 500;
-            padding-right: 35px;
+            padding-right: 65px;
         }
 
-        .search-field::placeholder {
-            color: #4b5563;
-        }
+        .search-field::placeholder { color: #4b5563; }
 
-        .mic-btn {
+        .search-controls {
             position: absolute;
             right: 0;
-            width: 32px;
-            height: 32px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .control-btn {
+            width: 28px; height: 28px;
             border-radius: 50%;
             background: rgba(255, 255, 255, 0.03);
             border: 1px solid var(--border-glass);
             cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.25s ease;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s;
         }
-
-        .mic-btn:hover {
-            background: rgba(255, 255, 255, 0.1);
-            border-color: var(--accent);
-        }
-
-        .mic-btn svg { width: 14px; height: 14px; fill: #a0a0aa; }
+        .control-btn:hover { background: rgba(255, 255, 255, 0.1); border-color: var(--accent); }
+        .control-btn svg { width: 14px; height: 14px; fill: #a0a0aa; }
 
         .mic-btn.recording {
-            background: rgba(239, 68, 68, 0.2);
-            border-color: var(--record-color);
-            box-shadow: 0 0 15px rgba(239, 68, 68, 0.5);
-            animation: pulse-mic 1.5s infinite;
+            background: rgba(239, 68, 68, 0.2); border-color: var(--record-color);
+            box-shadow: 0 0 12px rgba(239, 68, 68, 0.4); animation: pulse-mic 1.5s infinite;
         }
         .mic-btn.recording svg { fill: var(--record-color); }
+        
+        .radio-btn.playing { background: rgba(16, 185, 129, 0.2); border-color: var(--success); }
+        .radio-btn.playing svg { fill: var(--success); }
 
-        @keyframes pulse-mic {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.08); }
-            100% { transform: scale(1); }
-        }
+        @keyframes pulse-mic { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
 
-        /* ТУМБЛЕР РЕЖИМА GOOGLE */
-        .mode-container {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            border-left: 1px solid rgba(255, 255, 255, 0.1);
-            padding-left: 15px;
-        }
+        .mode-container { display: flex; align-items: center; gap: 8px; border-left: 1px solid rgba(255, 255, 255, 0.1); padding-left: 15px; }
+        .mode-label { font-size: 11px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; }
+        .mode-container.active .mode-label { color: #a5b4fc; }
+        .toggle-switch { position: relative; width: 34px; height: 18px; background: #1f1f2e; border-radius: 20px; cursor: pointer; transition: background 0.3s; }
+        .toggle-switch::before { content: ''; position: absolute; width: 12px; height: 12px; border-radius: 50%; background: #a0a0aa; top: 3px; left: 3px; transition: transform 0.3s; }
+        .mode-container.active .toggle-switch { background: var(--accent); }
+        .mode-container.active .toggle-switch::before { transform: translateX(16px); background: #fff; }
 
-        .mode-label {
-            font-size: 11px;
-            font-weight: 600;
-            color: #6b7280;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            transition: color 0.3s;
+        /* КАТЕГОРИИ (ФИЛЬТРЫ) */
+        .categories-bar {
+            display: flex; gap: 8px; width: 100%; max-width: 800px; overflow-x: auto; padding: 4px 0;
         }
-
-        .mode-container.active .mode-label {
-            color: #a5b4fc;
+        .categories-bar::-webkit-scrollbar { height: 0px; }
+        .cat-chip {
+            padding: 6px 14px; border-radius: 12px; background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border-glass); color: #888; font-size: 12px; font-weight: 600;
+            cursor: pointer; transition: all 0.2s; white-space: nowrap;
         }
-
-        .toggle-switch {
-            position: relative;
-            width: 36px;
-            height: 20px;
-            background: #1f1f2e;
-            border-radius: 20px;
-            cursor: pointer;
-            transition: background 0.3s;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-        }
-
-        .toggle-switch::before {
-            content: '';
-            position: absolute;
-            width: 14px;
-            height: 14px;
-            border-radius: 50%;
-            background: #a0a0aa;
-            top: 2px;
-            left: 3px;
-            transition: transform 0.3s, background 0.3s;
-        }
-
-        .mode-container.active .toggle-switch {
-            background: var(--accent);
-        }
-
-        .mode-container.active .toggle-switch::before {
-            transform: translateX(16px);
-            background: #fff;
-        }
+        .cat-chip:hover, .cat-chip.active { background: rgba(99, 102, 241, 0.1); border-color: var(--accent); color: #fff; box-shadow: 0 0 10px rgba(99,102,241,0.15); }
 
         /* КОНТЕЙНЕР ЯРЛЫКОВ */
         .shortcuts-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(85px, 1fr));
-            gap: 24px;
-            width: 100%;
-            max-width: 800px;
-            max-height: 55vh;
-            overflow-y: auto;
-            padding: 30px;
-            background: var(--bg-glass);
-            border-radius: 24px;
-            backdrop-filter: blur(30px);
-            -webkit-backdrop-filter: blur(30px);
-            border: 1px solid var(--border-glass);
-            box-shadow: 0 40px 90px rgba(0, 0, 0, 0.7);
-            box-sizing: border-box;
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(85px, 1fr)); gap: 24px;
+            width: 100%; max-width: 800px; max-height: 48vh; overflow-y: auto; padding: 25px;
+            background: var(--bg-glass); border-radius: 24px; backdrop-filter: blur(30px);
+            border: 1px solid var(--border-glass); box-shadow: 0 40px 90px rgba(0, 0, 0, 0.7); box-sizing: border-box;
         }
-
-        .shortcuts-container::-webkit-scrollbar { width: 6px; }
-        .shortcuts-container::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 10px; }
+        .shortcuts-container::-webkit-scrollbar { width: 5px; }
+        .shortcuts-container::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.08); border-radius: 10px; }
 
         .shortcut-item {
-            display: flex; flex-direction: column; align-items: center;
-            position: relative; color: #a0a0aa; font-size: 12px; font-weight: 500;
-            cursor: pointer; transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), color 0.25s, opacity 0.25s;
+            display: flex; flex-direction: column; align-items: center; position: relative;
+            color: #a0a0aa; font-size: 12px; font-weight: 500; cursor: grab;
+            transition: transform 0.2s, color 0.2s, opacity 0.2s;
         }
-        .shortcut-item:hover { color: #ffffff; transform: translateY(-6px) scale(1.03); }
+        .shortcut-item.dragging { opacity: 0.3; transform: scale(0.9); }
 
         .shortcut-icon-wrapper {
-            width: 58px; height: 58px;
-            background: rgba(255, 255, 255, 0.02);
-            border-radius: 18px;
-            display: flex; align-items: center; justify-content: center;
-            margin-bottom: 10px;
-            border: 1px solid var(--border-glass);
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
-            overflow: hidden; position: relative; transition: all 0.25s ease;
+            width: 58px; height: 58px; background: rgba(255, 255, 255, 0.02); border-radius: 18px;
+            display: flex; align-items: center; justify-content: center; margin-bottom: 10px;
+            border: 1px solid var(--border-glass); box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+            overflow: hidden; transition: all 0.25s;
         }
-        .shortcut-item:hover .shortcut-icon-wrapper {
-            background: rgba(255, 255, 255, 0.1);
-            border-color: rgba(99, 102, 241, 0.5);
-            box-shadow: 0 15px 30px var(--glow-color);
-        }
+        .shortcut-item:hover .shortcut-icon-wrapper { background: rgba(255, 255, 255, 0.08); border-color: rgba(99, 102, 241, 0.4); box-shadow: 0 12px 25px var(--glow-color); }
+        .shortcut-item:hover { color: #fff; transform: translateY(-4px); }
 
         .shortcut-img { width: 100%; height: 100%; object-fit: cover; display: none; }
         .shortcut-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 600; color: white; }
-        .shortcut-title { text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; padding: 0 2px; }
+        .shortcut-title { text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; }
 
         .options-btn {
-            position: absolute; top: -6px; right: -2px;
-            width: 22px; height: 22px; border-radius: 50%;
+            position: absolute; top: -6px; right: -2px; width: 20px; height: 20px; border-radius: 50%;
             background: #0d0d14; border: 1px solid rgba(255, 255, 255, 0.15); color: #a0a0aa;
-            display: flex; align-items: center; justify-content: center;
-            cursor: pointer; opacity: 0; transition: all 0.2s ease; z-index: 4; font-size: 12px;
+            display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0; z-index: 4; font-size: 10px;
         }
         .shortcut-item:hover .options-btn { opacity: 1; }
-        .options-btn:hover { color: #fff; background: var(--accent); border-color: #6366f1; box-shadow: 0 0 10px var(--glow-color); }
+        .options-btn:hover { color: #fff; background: var(--accent); border-color: var(--accent); }
 
         .context-menu {
-            display: none; position: absolute; top: 22px; right: -2px;
-            background: #09090f; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 12px;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.6); z-index: 100; overflow: hidden; width: 130px;
-            animation: fadeInMenu 0.15s ease-out;
+            display: none; position: absolute; top: 20px; right: -2px; background: #09090f;
+            border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 12px; box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            z-index: 100; overflow: hidden; width: 120px;
         }
         .context-menu.active { display: block; }
-        .context-menu-item { padding: 10px 14px; color: #c5c5d0; cursor: pointer; font-size: 12px; transition: all 0.2s; }
+        .context-menu-item { padding: 9px 12px; color: #c5c5d0; cursor: pointer; font-size: 11px; }
         .context-menu-item:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
         .context-menu-item.delete { color: #f87171; }
-        .context-menu-item.delete:hover { background: rgba(248, 113, 113, 0.15); }
 
-        .add-button .shortcut-icon-wrapper { border: 1px dashed rgba(255, 255, 255, 0.3); background: transparent; box-shadow: none; }
-        .add-button:hover .shortcut-icon-wrapper { border-style: solid; border-color: #ffffff; background: rgba(255, 255, 255, 0.05); }
-        .add-button .plus-sign { font-size: 24px; color: #a0a0aa; }
-        .add-button:hover .plus-sign { color: #fff; }
+        .add-button .shortcut-icon-wrapper { border: 1px dashed rgba(255, 255, 255, 0.25); background: transparent; box-shadow: none; }
+        .add-button:hover .shortcut-icon-wrapper { border-style: solid; border-color: #fff; }
+        .add-button .plus-sign { font-size: 22px; color: #a0a0aa; }
 
-        /* Модалки */
+        /* НИЖНЯЯ СИСТЕМНАЯ ПАНЕЛЬ */
+        .system-footer {
+            width: 100%; max-width: 800px; display: flex; justify-content: space-between; align-items: center; padding: 0 10px; box-sizing: border-box;
+        }
+        .footer-left, .footer-right { display: flex; gap: 12px; }
+        .sys-link { font-size: 11px; color: #4b5563; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; transition: color 0.2s; }
+        .sys-link:hover { color: var(--accent); }
+
+        /* МОДАЛКА */
         .modal {
             display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.95);
-            background: #06060a; padding: 28px; border-radius: 24px; box-shadow: 0 40px 90px rgba(0, 0, 0, 0.8);
-            z-index: 10; border: 1px solid rgba(255, 255, 255, 0.1); width: 90%; max-width: 310px;
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            background: #06060a; padding: 25px; border-radius: 24px; box-shadow: 0 40px 90px rgba(0, 0, 0, 0.8);
+            z-index: 10; border: 1px solid rgba(255, 255, 255, 0.1); width: 90%; max-width: 300px; transition: all 0.2s;
         }
         .modal.active { display: block; transform: translate(-50%, -50%) scale(1); }
-        .modal h3 { margin: 0 0 20px 0; font-size: 18px; color: #fff; font-weight: 600; text-align: center;}
+        .modal h3 { margin: 0 0 15px 0; font-size: 16px; color: #fff; text-align: center;}
         .modal input {
-            display: block; margin-bottom: 14px; padding: 12px 14px; width: calc(100% - 30px);
-            background: #11111a; border: 1px solid rgba(255, 255, 255, 0.08); color: #fff;
-            border-radius: 12px; font-size: 14px; outline: none;
+            display: block; margin-bottom: 12px; padding: 10px 14px; width: calc(100% - 28px);
+            background: #11111a; border: 1px solid rgba(255, 255, 255, 0.08); color: #fff; border-radius: 12px; font-size: 13px; outline: none;
         }
-        .modal-buttons { display: flex; gap: 10px; justify-content: space-between; margin-top: 24px; }
-        .modal button { flex: 1; padding: 12px; font-size: 14px; font-weight: 600; border-radius: 12px; cursor: pointer; border: none; }
+        .modal-buttons { display: flex; gap: 10px; margin-top: 20px; }
+        .modal button { flex: 1; padding: 11px; font-size: 13px; font-weight: 600; border-radius: 12px; cursor: pointer; border: none; }
         .save-btn { background: #4f46e5; color: white; }
         .cancel-btn { background: #191924; color: #a0a0aa; }
 
-        .overlay {
-            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); z-index: 5;
+        /* ВЫДВИЖНЫЕ ЗАМЕТКИ */
+        .notes-sidebar {
+            position: fixed; top: 0; left: -320px; width: 300px; height: 100%;
+            background: rgba(6, 6, 10, 0.75); border-right: 1px solid var(--border-glass);
+            backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px);
+            z-index: 6; padding: 30px 20px; box-sizing: border-box;
+            display: flex; flex-direction: column; gap: 15px; transition: left 0.3s ease;
         }
+        .notes-sidebar.active { left: 0; box-shadow: 30px 0 60px rgba(0,0,0,0.5); }
+        .notes-header { display: flex; justify-content: space-between; align-items: center; color: white; }
+        .notes-header h3 { margin: 0; font-size: 16px; letter-spacing: 0.5px; }
+        .notes-textarea {
+            width: 100%; flex-grow: 1; background: rgba(0,0,0,0.2); border: 1px solid var(--border-glass);
+            border-radius: 16px; padding: 15px; color: #e4e4e7; font-size: 13px; line-height: 1.5;
+            resize: none; outline: none; box-sizing: border-box;
+        }
+
+        .overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(10px); z-index: 5; }
         .overlay.active { display: block; }
 
         @media (max-width: 600px) {
-            .shortcuts-container { grid-template-columns: repeat(auto-fill, minmax(75px, 1fr)); gap: 16px; padding: 20px; }
-            .shortcut-item { width: 75px; }
-            .shortcut-icon-wrapper { width: 50px; height: 50px; border-radius: 14px; }
-            .options-btn { opacity: 1; top: -4px; right: -4px; width: 20px; height: 20px; }
+            .shortcuts-container { grid-template-columns: repeat(auto-fill, minmax(75px, 1fr)); gap: 15px; padding: 15px; }
             .search-hub { padding: 12px 16px; flex-direction: column; align-items: stretch; gap: 10px; }
             .mode-container { border-left: none; padding-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 8px; justify-content: space-between; }
-            .search-field { font-size: 14px; }
         }
     </style>
 </head>
@@ -298,14 +244,20 @@
     <canvas id="webgl-bg"></canvas>
 
     <div class="ui-wrapper">
+        <!-- ПОИСКОВОЙ БЛОК -->
         <div class="search-hub">
             <div class="search-main-part">
                 <input type="text" class="search-field" id="searchField" placeholder="Поиск среди сохраненных ссылок..." autocomplete="off">
-                <button class="mic-btn" id="micBtn" title="Голосовой поиск">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/>
-                    </svg>
-                </button>
+                <div class="search-controls">
+                    <!-- Радио -->
+                    <button class="control-btn radio-btn" id="radioBtn" title="Включить Lofi Радио">
+                        <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+                    </button>
+                    <!-- Голос -->
+                    <button class="control-btn mic-btn" id="micBtn" title="Голосовой поиск">
+                        <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg>
+                    </button>
+                </div>
             </div>
             <div class="mode-container" id="modeContainer">
                 <div class="mode-label">Google</div>
@@ -313,21 +265,48 @@
             </div>
         </div>
 
+        <!-- БАР КАТЕГОРИЙ -->
+        <div class="categories-bar" id="categoriesBar">
+            <div class="cat-chip active" onclick="selectCategory('all')">Все ссылки</div>
+        </div>
+
+        <!-- КОНТЕЙНЕР ЯРЛЫКОВ -->
         <div class="shortcuts-container" id="shortcutsWrapper">
             <div class="shortcut-item add-button" onclick="openModal()">
-                <div class="shortcut-icon-wrapper">
-                    <span class="plus-sign">+</span>
-                </div>
+                <div class="shortcut-icon-wrapper"><span class="plus-sign">+</span></div>
                 <div class="shortcut-title">Добавить</div>
+            </div>
+        </div>
+
+        <!-- СИСТЕМНЫЙ ФУТЕР -->
+        <div class="system-footer">
+            <div class="footer-left">
+                <div class="sys-link" onclick="toggleNotes(true)">Заметки</div>
+            </div>
+            <div class="footer-right">
+                <div class="sys-link" onclick="exportData()">Экспорт</div>
+                <div class="sys-link" onclick="triggerImport()">Импорт</div>
+                <input type="file" id="importFile" style="display:none" onchange="importData(this)">
             </div>
         </div>
     </div>
 
-    <div class="overlay" id="overlay" onclick="closeModal()"></div>
+    <!-- ВЫДВИЖНОЙ БЛОКНОТ -->
+    <div class="notes-sidebar" id="notesSidebar">
+        <div class="notes-header">
+            <h3>CYBER_NOTES</h3>
+            <div class="sys-link" onclick="toggleNotes(false)">Закрыть</div>
+        </div>
+        <textarea class="notes-textarea" id="notesArea" placeholder="Пиши сюда всё, что нужно временно сохранить..."></textarea>
+    </div>
+
+    <!-- МОДАЛКА -->
+    <div class="overlay" id="overlay" onclick="closeAllPanels()"></div>
     <div class="modal" id="modal">
         <h3 id="modalTitle">Новый ярлык</h3>
         <input type="text" id="siteName" placeholder="Название">
         <input type="text" id="siteUrl" placeholder="Ссылка">
+        <input type="text" id="siteCat" placeholder="Категория (например: Работа, Развлечения)">
         <div class="modal-buttons">
             <button class="cancel-btn" onclick="closeModal()">Отмена</button>
             <button class="save-btn" onclick="saveShortcut()">Сохранить</button>
@@ -337,33 +316,20 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
     <script>
-        // ==========================================
-        // УМНЫЙ ДВУХЪЯЗЫЧНЫЙ ЛИНГВИСТИЧЕСКИЙ ДВИЖОК
-        // ==========================================
+        // ЛИНГВИСТИЧЕСКИЙ ДВИЖОК И УМНЫЙ ПОИСК
         const searchField = document.getElementById('searchField');
         const micBtn = document.getElementById('micBtn');
+        const radioBtn = document.getElementById('radioBtn');
         const modeContainer = document.getElementById('modeContainer');
 
-        let isGoogleMode = false;
-        let isRecording = false;
-        let recognition;
-        let audioContext, audioAnalyser, dataArray, audioStream;
+        let isGoogleMode = false, isRecording = false, isPlayingRadio = false;
+        let recognition, audioContext, audioAnalyser, dataArray, audioStream, radioAudio;
+        let currentCategory = 'all';
 
-        // Карта транслитерации для умного сопоставления
-        const rusToLatMap = {
-            'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'e','ж':'zh','з':'z','и':'i','й':'y','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f','х':'kh','ц':'ts','ч':'ch','ш':'sh','щ':'shch','ы':'y','э':'e','ю':'yu','я':'ya'
-        };
-        
-        // Словарь популярных созвучий брендов/технологий
-        const techSlangMap = {
-            'гитхаб': 'github', 'ютюб': 'youtube', 'ютуб': 'youtube', 'гугл': 'google', 
-            'вики': 'wikipedia', 'википедия': 'wikipedia', 'вк': 'vk', 'ватсап': 'whatsapp',
-            'телеграм': 'telegram', 'телега': 'telegram', 'чатгпт': 'chatgpt', 'гпт': 'gpt'
-        };
+        const rusToLatMap = { 'a':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'e','ж':'zh','з':'z','и':'i','й':'y','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f','х':'kh','ц':'ts','ч':'ch','ш':'sh','щ':'shch','ы':'y','э':'e','ю':'yu','я':'ya' };
+        const techSlangMap = { 'гитхаб': 'github', 'ютюб': 'youtube', 'ютуб': 'youtube', 'гугл': 'google', 'вики': 'wikipedia', 'википедия': 'wikipedia', 'вк': 'vk', 'телеграм': 'telegram', 'чатгпт': 'chatgpt' };
 
-        function transliterate(text) {
-            return text.split('').map(char => rusToLatMap[char] || char).join('');
-        }
+        function transliterate(text) { return text.split('').map(char => rusToLatMap[char] || char).join(''); }
 
         function toggleSearchMode() {
             isGoogleMode = !isGoogleMode;
@@ -373,38 +339,25 @@
             searchField.focus();
         }
 
-        searchField.addEventListener('input', (e) => {
-            if (!isGoogleMode) filterShortcuts(e.target.value);
-        });
+        searchField.addEventListener('input', (e) => { if (!isGoogleMode) filterShortcuts(e.target.value); });
 
-        // ФУНКЦИЯ УМНОЙ ФИЛЬТРАЦИИ (Проверяет варианты на RU и EN)
         function filterShortcuts(query) {
             const cleanQuery = query.toLowerCase().trim();
             const items = document.querySelectorAll('.shortcut-item:not(.add-button)');
-            
-            if (cleanQuery === '') {
-                items.forEach(item => { item.style.display = 'flex'; item.style.opacity = '1'; });
-                return;
-            }
-
-            // Генерируем альтернативные варианты написания запроса
             const transQuery = transliterate(cleanQuery);
             const slangQuery = techSlangMap[cleanQuery] || '';
 
             items.forEach(item => {
                 const title = item.querySelector('.shortcut-title').innerText.toLowerCase();
-                
-                // Проверяем прямое вхождение, транслит или сленг-словарь
-                const isMatch = title.includes(cleanQuery) || 
-                                title.includes(transQuery) || 
-                               (slangQuery !== '' && title.includes(slangQuery));
+                const itemCat = item.getAttribute('data-cat') || 'all';
 
-                if (isMatch) {
-                    item.style.display = 'flex';
-                    item.style.opacity = '1';
+                const matchesQuery = cleanQuery === '' || title.includes(cleanQuery) || title.includes(transQuery) || (slangQuery && title.includes(slangQuery));
+                const matchesCat = currentCategory === 'all' || itemCat === currentCategory;
+
+                if (matchesQuery && matchesCat) {
+                    item.style.display = 'flex'; item.style.opacity = '1';
                 } else {
-                    item.style.display = 'none';
-                    item.style.opacity = '0';
+                    item.style.display = 'none'; item.style.opacity = '0';
                 }
             });
         }
@@ -412,180 +365,113 @@
         searchField.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' && isGoogleMode) {
                 const query = searchField.value.trim();
-                if (query !== '') {
-                    window.open('https://www.google.com/search?q=' + encodeURIComponent(query), '_blank');
-                    searchField.value = '';
-                }
+                if (query) window.open('https://www.google.com/search?q=' + encodeURIComponent(query), '_blank');
             }
         });
 
-        // Инициализация Speech Recognition
+        // SPEECH RECOGNITION И КИБЕР-РАДИО
         if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            recognition = new SpeechRecognition();
-            recognition.continuous = false; // Отключаем бесконечную запись, чтобы реагировать точечно
-            recognition.interimResults = false;
-            recognition.lang = 'ru-RU'; // Базовый язык русский, но наша логика его адаптирует
-
-            recognition.onresult = (event) => {
-                let resultText = event.results[0][0].transcript.trim();
-                
-                // Умная нормализация текста (убираем точку в конце, если браузер её добавил)
-                if (resultText.endsWith('.')) resultText = resultText.slice(0, -1);
-                
-                searchField.value = resultText;
-                
-                if (isGoogleMode) {
-                    stopRecordingLogic();
-                    window.open('https://www.google.com/search?q=' + encodeURIComponent(resultText), '_blank');
-                    searchField.value = '';
-                } else {
-                    // В локальном поиске мгновенно прогоняем через умный кросс-языковой фильтр
-                    filterShortcuts(resultText);
-                    stopRecordingLogic();
-                }
+            recognition = new SpeechRecognition(); recognition.continuous = false; recognition.lang = 'ru-RU';
+            recognition.onresult = (e) => {
+                let res = e.results[0][0].transcript.trim();
+                if (res.endsWith('.')) res = res.slice(0, -1);
+                searchField.value = res;
+                if (isGoogleMode) { window.open('https://www.google.com/search?q=' + encodeURIComponent(res), '_blank'); stopRecording(); }
+                else { filterShortcuts(res); stopRecording(); }
             };
+            recognition.onend = () => stopRecording();
+            recognition.onerror = () => stopRecording();
+        } else { micBtn.style.display = 'none'; }
 
-            recognition.onend = () => { stopRecordingLogic(); };
-            recognition.onerror = (e) => { console.error(e); stopRecordingLogic(); };
-        } else {
-            micBtn.style.display = 'none';
+        micBtn.addEventListener('click', () => { if (!isRecording) startRecording(); else stopRecording(); });
+
+        function startRecording() {
+            if (isPlayingRadio) toggleRadio(); // Гасим радио во время записи голоса
+            isRecording = true; micBtn.classList.add('recording'); searchField.placeholder = "Слушаю вас..."; recognition.start();
+            initAudioAnalyzer(() => navigator.mediaDevices.getUserMedia({ audio: true }));
         }
-
-        micBtn.addEventListener('click', () => {
-            if (!isRecording) startRecordingLogic();
-            else stopRecordingLogic();
-        });
-
-        function startRecordingLogic() {
-            if (!recognition) return;
-            isRecording = true;
-            micBtn.classList.add('recording');
-            searchField.placeholder = "Слушаю вас...";
-            recognition.start();
-
-            navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
-                audioStream = stream;
-                audioContext = new (window.AudioContext || window.webkitAudioContext)();
-                const source = audioContext.createMediaStreamSource(stream);
-                audioAnalyser = audioContext.createAnalyser();
-                audioAnalyser.fftSize = 64;
-                dataArray = new Uint8Array(audioAnalyser.frequencyBinCount);
-                source.connect(audioAnalyser);
-            }).catch(() => console.log("Микрофон заблокирован для 3D волн"));
-        }
-
-        function stopRecordingLogic() {
-            if (!isRecording) return;
-            isRecording = false;
-            micBtn.classList.remove('recording');
+        function stopRecording() {
+            if (!isRecording) return; isRecording = false; micBtn.classList.remove('recording');
             searchField.placeholder = isGoogleMode ? "Поиск в Google..." : "Поиск среди сохраненных ссылок...";
-            if (recognition) recognition.stop();
-            if (audioStream) audioStream.getTracks().forEach(track => track.stop());
-            audioAnalyser = null;
+            if (recognition) recognition.stop(); if (audioStream) audioStream.getTracks().forEach(t => t.stop()); audioAnalyser = null;
         }
 
-        // ==========================================
-        // ТРЁХМЕРНЫЙ ФОН КВАЗАРА (THREE.JS)
-        // ==========================================
-        const canvas = document.querySelector('#webgl-bg');
-        const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
-        camera.position.z = 7;
-
-        const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-        const particleCount = 2000;
-        const positions = new Float32Array(particleCount * 3);
-        const colors = new Float32Array(particleCount * 3);
-        const col1 = new THREE.Color('#312e81'), col2 = new THREE.Color('#6366f1'), col3 = new THREE.Color('#06b6d4');
-
-        for (let i = 0; i < particleCount; i++) {
-            const r = Math.pow(Math.random(), 2.5) * 8;
-            const theta = r * 2.0 + Math.random() * 0.4;
-            positions[i * 3]     = Math.cos(theta) * r;
-            positions[i * 3 + 1] = (Math.random() - 0.5) * r * 0.2;
-            positions[i * 3 + 2] = Math.sin(theta) * r;
-
-            let finalCol = col1.clone();
-            finalCol.lerp(r < 2.5 ? col3 : col2, r / 8);
-            colors[i * 3] = finalCol.r; colors[i * 3 + 1] = finalCol.g; colors[i * 3 + 2] = finalCol.b;
-        }
-
-        const geometry = new THREE.BufferGeometry();
-        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-        geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-        const material = new THREE.PointsMaterial({ size: 0.04, vertexColors: true, transparent: true, opacity: 0.65, blending: THREE.AdditiveBlending });
-        const vortex = new THREE.Points(geometry, material);
-        scene.add(vortex);
-
-        const coreGeo = new THREE.SphereGeometry(0.6, 32, 32);
-        const coreMat = new THREE.MeshBasicMaterial({ color: 0x6366f1, wireframe: true, transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending });
-        const coreMesh = new THREE.Mesh(coreGeo, coreMat);
-        scene.add(coreMesh);
-
-        let targetX = 0, targetY = 0;
-        window.addEventListener('mousemove', (e) => {
-            targetX = (e.clientX / window.innerWidth) - 0.5;
-            targetY = (e.clientY / window.innerHeight) - 0.5;
-        });
-
-        const clock = new THREE.Clock();
-
-        function animate() {
-            const time = clock.getElapsedTime();
-            vortex.rotation.y = time * 0.15;
-            coreMesh.rotation.x = time * 0.3;
-            coreMesh.rotation.y = -time * 0.2;
-
-            let scaleFactor = 1 + Math.sin(time * 4) * 0.15;
-            
-            if (isRecording && audioAnalyser && dataArray) {
-                audioAnalyser.getByteFrequencyData(dataArray);
-                const avgVolume = dataArray.reduce((a, b) => a + b, 0) / dataArray.length;
-                scaleFactor = 1 + (avgVolume / 90);
-                material.size = 0.04 + (avgVolume / 1500);
+        // РАДИО ЛОГИКА
+        radioBtn.addEventListener('click', toggleRadio);
+        function toggleRadio() {
+            if (!radioAudio) {
+                radioAudio = new Audio('https://stream.zeno.fm/0r0xa792kwzuv'); // Безопасный lofi-поток
+                radioAudio.crossOrigin = "anonymous";
             }
-            coreMesh.scale.set(scaleFactor, scaleFactor, scaleFactor);
-
-            vortex.rotation.x += (targetY * 0.4 - vortex.rotation.x) * 0.05;
-            camera.position.x += (targetX * 3.5 - camera.position.x) * 0.05;
-
-            renderer.render(scene, camera);
-            window.requestAnimationFrame(animate);
+            if (!isPlayingRadio) {
+                isPlayingRadio = true; radioBtn.classList.add('playing'); radioAudio.play();
+                initAudioAnalyzer(() => {
+                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    const src = ctx.createMediaElementSource(radioAudio);
+                    src.connect(ctx.destination); return { stream: null, source: src, context: ctx };
+                }, true);
+            } else {
+                isPlayingRadio = false; radioBtn.classList.remove('playing'); radioAudio.pause(); audioAnalyser = null;
+            }
         }
-        animate();
 
-        window.addEventListener('resize', () => {
-            camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-        });
+        function initAudioAnalyzer(sourceProvider, isCustomElement = false) {
+            try {
+                Promise.resolve(sourceProvider()).then(res => {
+                    if(!isCustomElement) {
+                        audioStream = res;
+                        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                        const source = audioContext.createMediaStreamSource(res);
+                        audioAnalyser = audioContext.createAnalyser(); source.connect(audioAnalyser);
+                    } else {
+                        audioContext = res.context; audioAnalyser = audioContext.createAnalyser();
+                        res.source.connect(audioAnalyser);
+                    }
+                    audioAnalyser.fftSize = 64; dataArray = new Uint8Array(audioAnalyser.frequencyBinCount);
+                });
+            } catch(e) {}
+        }
 
+        // СИСТЕМА ЗАМЕТОК (CYBER NOTES)
+        const notesSidebar = document.getElementById('notesSidebar');
+        const notesArea = document.getElementById('notesArea');
+        notesArea.value = localStorage.getItem('cyber_notes_data') || '';
+        notesArea.addEventListener('input', (e) => localStorage.setItem('cyber_notes_data', e.target.value));
 
-        // ==========================================
-        // ХРАНИЛИЩЕ ЯРЛЫКОВ (LOCALSTORAGE)
-        // ==========================================
+        function toggleNotes(show) {
+            notesSidebar.classList.toggle('active', show);
+            document.getElementById('overlay').classList.toggle('active', show);
+        }
+
+        // ХРАНИЛИЩЕ, КАТЕГОРИИ И DRAG-AND-DROP
         const wrapper = document.getElementById('shortcutsWrapper');
         const modal = document.getElementById('modal');
-        const overlay = document.getElementById('overlay');
-        const modalTitle = document.getElementById('modalTitle');
-        
         let shortcuts = JSON.parse(localStorage.getItem('my_shortcuts')) || [];
         let editIndex = null;
 
         function renderShortcuts() {
-            const items = wrapper.querySelectorAll('.shortcut-item:not(.add-button)');
-            items.forEach(item => item.remove());
+            wrapper.querySelectorAll('.shortcut-item:not(.add-button)').forEach(item => item.remove());
+            const cats = new Set();
 
             shortcuts.forEach((item, index) => {
+                if (item.category) cats.add(item.category.trim());
+                
                 const itemDiv = document.createElement('div');
-                itemDiv.className = 'shortcut-item';
+                itemDiv.className = 'shortcut-item'; itemDiv.draggable = true;
+                itemDiv.setAttribute('data-index', index);
+                itemDiv.setAttribute('data-cat', item.category ? item.category.toLowerCase().trim() : 'all');
+
+                // Обычный клик открывает ссылку
                 itemDiv.addEventListener('click', (e) => {
-                    if (!e.target.closest('.options-btn') && !e.target.closest('.context-menu')) {
-                        window.open(item.url, '_blank');
-                    }
+                    if (!e.target.closest('.options-btn') && !e.target.closest('.context-menu')) window.open(item.url, '_blank');
+                });
+
+                // Реализация перетаскивания (Drag & Drop)
+                itemDiv.addEventListener('dragstart', () => itemDiv.classList.add('dragging'));
+                itemDiv.addEventListener('dragend', () => {
+                    itemDiv.classList.remove('dragging');
+                    saveNewOrder();
                 });
 
                 const optionsBtn = document.createElement('div');
@@ -595,77 +481,186 @@
                 const contextMenu = document.createElement('div');
                 contextMenu.className = 'context-menu'; contextMenu.id = `menu-${index}`;
                 
-                const editOpt = document.createElement('div'); editOpt.className = 'context-menu-item'; editOpt.innerText = 'Редактировать';
+                const editOpt = document.createElement('div'); editOpt.className = 'context-menu-item'; editOpt.innerText = 'Изменить';
                 editOpt.addEventListener('click', (e) => { e.stopPropagation(); openEditModal(index); });
 
                 const delOpt = document.createElement('div'); delOpt.className = 'context-menu-item delete'; delOpt.innerText = 'Удалить';
                 delOpt.addEventListener('click', (e) => { e.stopPropagation(); deleteShortcut(index); });
 
-                contextMenu.appendChild(editOpt); contextMenu.appendChild(delOpt);
+                contextMenu.appendChild(editOpt).parentNode.appendChild(delOpt);
 
-                const iconWrapper = document.createElement('div');
-                iconWrapper.className = 'shortcut-icon-wrapper';
-
-                const placeholder = document.createElement('div');
-                placeholder.className = 'shortcut-placeholder';
+                const iconWrapper = document.createElement('div'); iconWrapper.className = 'shortcut-icon-wrapper';
+                const placeholder = document.createElement('div'); placeholder.className = 'shortcut-placeholder';
                 const charCode = item.name.charCodeAt(0) || 65;
-                const h1 = (charCode * 12) % 360, h2 = (h1 + 60) % 360;
-                placeholder.style.background = `linear-gradient(135deg, hsl(${h1}, 75%, 45%), hsl(${h2}, 85%, 35%))`;
+                placeholder.style.background = `linear-gradient(135deg, hsl(${(charCode * 12) % 360}, 70%, 45%), hsl(${((charCode * 12) + 60) % 360}, 80%, 35%))`;
                 placeholder.innerText = item.name.charAt(0).toUpperCase();
 
-                const img = document.createElement('img');
-                img.className = 'shortcut-img';
-                const cleanDomain = item.url.replace(/^(?:https?:\/\/)?(?:www\.)?/i, "").split('/')[0];
-                img.src = `https://unavatar.io/${cleanDomain}?fallback=false`;
+                const img = document.createElement('img'); img.className = 'shortcut-img';
+                const domain = item.url.replace(/^(?:https?:\/\/)?(?:www\.)?/i, "").split('/')[0];
+                img.src = `https://unavatar.io/${domain}?fallback=false`;
+                img.onload = () => { placeholder.style.display = 'none'; img.style.display = 'block'; };
 
-                img.onload = function() { placeholder.style.display = 'none'; img.style.display = 'block'; };
-
-                iconWrapper.appendChild(placeholder); iconWrapper.appendChild(img);
+                iconWrapper.appendChild(placeholder).parentNode.appendChild(img);
                 const titleDiv = document.createElement('div'); titleDiv.className = 'shortcut-title'; titleDiv.innerText = item.name;
 
-                itemDiv.appendChild(optionsBtn); itemDiv.appendChild(contextMenu); itemDiv.appendChild(iconWrapper); itemDiv.appendChild(titleDiv);
+                itemDiv.appendChild(optionsBtn).parentNode.appendChild(contextMenu).parentNode.appendChild(iconWrapper).parentNode.appendChild(titleDiv);
                 wrapper.insertBefore(itemDiv, wrapper.lastElementChild);
             });
-            
-            if(!isGoogleMode) filterShortcuts(searchField.value);
+
+            renderCategoriesBar(cats);
+            filterShortcuts(searchField.value);
         }
 
-        function toggleContextMenu(index) {
-            document.querySelectorAll('.context-menu').forEach(menu => {
-                if(menu.id !== `menu-${index}`) menu.classList.remove('active');
+        // Рендеринг панели папок (Категорий)
+        function renderCategoriesBar(catsSet) {
+            const bar = document.getElementById('categoriesBar');
+            bar.innerHTML = `<div class="cat-chip ${currentCategory === 'all' ? 'active' : ''}" onclick="selectCategory('all')">Все ссылки</div>`;
+            catsSet.forEach(cat => {
+                const lower = cat.toLowerCase();
+                bar.innerHTML += `<div class="cat-chip ${currentCategory === lower ? 'active' : ''}" onclick="selectCategory('${lower}')">${cat}</div>`;
             });
-            document.getElementById(`menu-${index}`).classList.toggle('active');
         }
 
-        window.addEventListener('click', () => { document.querySelectorAll('.context-menu').forEach(menu => menu.classList.remove('active')); });
-        function openModal() { editIndex = null; modalTitle.innerText = 'Новый ярлык'; modal.classList.add('active'); overlay.classList.add('active'); document.getElementById('siteName').focus(); }
-        function closeModal() { modal.classList.remove('active'); overlay.classList.remove('active'); document.getElementById('siteName').value = ''; document.getElementById('siteUrl').value = ''; }
-        
-        function openEditModal(index) {
-            editIndex = index; modalTitle.innerText = 'Редактировать ярлык';
-            document.getElementById('siteName').value = shortcuts[index].name;
-            document.getElementById('siteUrl').value = shortcuts[index].url;
-            modal.classList.add('active'); overlay.classList.add('active');
+        function selectCategory(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-chip').forEach(chip => chip.classList.remove('active'));
+            event.target.classList.add('active');
+            filterShortcuts(searchField.value);
         }
+
+        // Логика сохранения порядка при перетаскивании
+        wrapper.addEventListener('dragover', e => {
+            e.preventDefault();
+            const afterElement = getDragAfterElement(wrapper, e.clientX, e.clientY);
+            const dragging = document.querySelector('.dragging');
+            if (afterElement == null) {
+                wrapper.insertBefore(dragging, wrapper.lastElementChild);
+            } else {
+                wrapper.insertBefore(dragging, afterElement);
+            }
+        });
+
+        function getDragAfterElement(container, x, y) {
+            const draggableElements = [...container.querySelectorAll('.shortcut-item:not(.dragging):not(.add-button)')];
+            return draggableElements.reduce((closest, child) => {
+                const box = child.getBoundingClientRect();
+                const offset = x - box.left - box.width / 2; // Привязка по сетке x/y
+                if (offset < 0 && offset > closest.offset) {
+                    return { offset: offset, element: child };
+                } else { return closest; }
+            }, { offset: Number.NEGATIVE_INFINITY }).element;
+        }
+
+        function saveNewOrder() {
+            const newShortcuts = [];
+            wrapper.querySelectorAll('.shortcut-item:not(.add-button)').forEach(item => {
+                const idx = item.getAttribute('data-index');
+                newShortcuts.push(shortcuts[idx]);
+            });
+            shortcuts = newShortcuts;
+            localStorage.setItem('my_shortcuts', JSON.stringify(shortcuts));
+            renderShortcuts();
+        }
+
+        // Редактирование, удаление, модалки
+        function toggleContextMenu(idx) {
+            document.querySelectorAll('.context-menu').forEach(m => { if(m.id !== `menu-${idx}`) m.classList.remove('active'); });
+            document.getElementById(`menu-${idx}`).classList.toggle('active');
+        }
+        window.addEventListener('click', () => document.querySelectorAll('.context-menu').forEach(m => m.classList.remove('active')));
+
+        function openModal() { editIndex = null; document.getElementById('modalTitle').innerText = 'Новый ярлык'; modal.classList.add('active'); document.getElementById('overlay').classList.add('active'); }
+        function openEditModal(idx) { editIndex = idx; document.getElementById('modalTitle').innerText = 'Редактировать ярлык'; document.getElementById('siteName').value = shortcuts[idx].name; document.getElementById('siteUrl').value = shortcuts[idx].url; document.getElementById('siteCat').value = shortcuts[idx].category || ''; modal.classList.add('active'); document.getElementById('overlay').classList.add('active'); }
+        function closeModal() { modal.classList.remove('active'); document.getElementById('siteName').value = ''; document.getElementById('siteUrl').value = ''; document.getElementById('siteCat').value = ''; }
+        function closeAllPanels() { closeModal(); toggleNotes(false); document.getElementById('overlay').classList.remove('active'); }
 
         function saveShortcut() {
             const name = document.getElementById('siteName').value.trim();
             let url = document.getElementById('siteUrl').value.trim();
+            const category = document.getElementById('siteCat').value.trim();
             if (!name || !url) return;
             if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
 
-            if (editIndex !== null) shortcuts[editIndex] = { name, url };
-            else shortcuts.push({ name, url });
+            if (editIndex !== null) shortcuts[editIndex] = { name, url, category };
+            else shortcuts.push({ name, url, category });
 
             localStorage.setItem('my_shortcuts', JSON.stringify(shortcuts));
-            renderShortcuts(); closeModal();
+            renderShortcuts(); closeAllPanels();
         }
 
-        function deleteShortcut(index) {
-            shortcuts.splice(index, 1);
-            localStorage.setItem('my_shortcuts', JSON.stringify(shortcuts));
-            renderShortcuts();
+        function deleteShortcut(idx) { shortcuts.splice(idx, 1); localStorage.setItem('my_shortcuts', JSON.stringify(shortcuts)); renderShortcuts(); }
+
+        // ИМПОРТ / ЭКСПОРТ (РЕЗЕРВНОЕ КОПИРОВАНИЕ)
+        function exportData() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ shortcuts, notes: localStorage.getItem('cyber_notes_data') }));
+            const dlAnchor = document.createElement('a'); dlAnchor.setAttribute("href", dataStr); dlAnchor.setAttribute("download", "cyber_panel_backup.json");
+            document.body.appendChild(dlAnchor); dlAnchor.click(); dlAnchor.remove();
         }
+        function triggerImport() { document.getElementById('importFile').click(); }
+        function importData(input) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed.shortcuts) {
+                        shortcuts = parsed.shortcuts; localStorage.setItem('my_shortcuts', JSON.stringify(shortcuts));
+                        if(parsed.notes) { localStorage.setItem('cyber_notes_data', parsed.notes); notesArea.value = parsed.notes; }
+                        renderShortcuts(); alert('Данные кибер-панели успешно импортированы!');
+                    }
+                } catch(err) { alert('Ошибка структуры файла резервной копии.'); }
+            };
+            reader.readAsText(input.files[0]);
+        }
+
+        // ==========================================
+        // 3D СФЕРА КВАЗАРА (THREE.JS)
+        // ==========================================
+        const canvas = document.querySelector('#webgl-bg');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100); camera.position.z = 7;
+        const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        const particleCount = 1800; const positions = new Float32Array(particleCount * 3); const colors = new Float32Array(particleCount * 3);
+        const col1 = new THREE.Color('#2563eb'), col2 = new THREE.Color('#6366f1'), col3 = new THREE.Color('#d946ef');
+
+        for (let i = 0; i < particleCount; i++) {
+            const r = Math.pow(Math.random(), 2.5) * 8; const theta = r * 2.0 + Math.random() * 0.4;
+            positions[i * 3] = Math.cos(theta) * r; positions[i * 3 + 1] = (Math.random() - 0.5) * r * 0.18; positions[i * 3 + 2] = Math.sin(theta) * r;
+            let finalCol = col1.clone(); finalCol.lerp(r < 3 ? col3 : col2, r / 8);
+            colors[i * 3] = finalCol.r; colors[i * 3 + 1] = finalCol.g; colors[i * 3 + 2] = finalCol.b;
+        }
+
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3)); geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        const material = new THREE.PointsMaterial({ size: 0.04, vertexColors: true, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending });
+        const vortex = new THREE.Points(geometry, material); scene.add(vortex);
+
+        const coreMesh = new THREE.Mesh(new THREE.SphereGeometry(0.55, 32, 32), new THREE.MeshBasicMaterial({ color: 0x6366f1, wireframe: true, transparent: true, opacity: 0.2 }));
+        scene.add(coreMesh);
+
+        let targetX = 0, targetY = 0;
+        window.addEventListener('mousemove', (e) => { targetX = (e.clientX / window.innerWidth) - 0.5; targetY = (e.clientY / window.innerHeight) - 0.5; });
+
+        const clock = new THREE.Clock();
+        function animate() {
+            const time = clock.getElapsedTime();
+            vortex.rotation.y = time * 0.12; coreMesh.rotation.x = time * 0.25; coreMesh.rotation.y = -time * 0.18;
+            let scaleFactor = 1 + Math.sin(time * 3.5) * 0.1;
+
+            if (audioAnalyser && dataArray) {
+                audioAnalyser.getByteFrequencyData(dataArray);
+                const avg = dataArray.reduce((a, b) => a + b, 0) / dataArray.length;
+                scaleFactor = 1 + (avg / 75); material.size = 0.04 + (avg / 1300);
+            }
+            coreMesh.scale.set(scaleFactor, scaleFactor, scaleFactor);
+            vortex.rotation.x += (targetY * 0.3 - vortex.rotation.x) * 0.05; camera.position.x += (targetX * 3 - camera.position.x) * 0.05;
+
+            renderer.render(scene, camera); window.requestAnimationFrame(animate);
+        }
+        animate();
+
+        window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
 
         renderShortcuts();
     </script>
