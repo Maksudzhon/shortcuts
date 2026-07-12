@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ультимативная Кибер-Панель PRO</title>
+    <title>JARVIS: Операционная Панель</title>
     <style>
         :root {
-            --glow-color: rgba(99, 102, 241, 0.4);
-            --bg-glass: rgba(8, 8, 14, 0.45);
-            --border-glass: rgba(255, 255, 255, 0.07);
-            --accent: #6366f1;
+            --glow-color: rgba(6, 182, 212, 0.4);
+            --bg-glass: rgba(6, 10, 18, 0.55);
+            --border-glass: rgba(6, 182, 212, 0.15);
+            --accent: #06b6d4;
             --record-color: #ef4444;
         }
 
@@ -17,8 +17,8 @@
             margin: 0; padding: 0;
             width: 100%; height: 100%;
             overflow: hidden;
-            background-color: #010103;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background-color: #020408;
+            font-family: "Courier New", Courier, monospace;
             user-select: none;
             -webkit-tap-highlight-color: transparent;
         }
@@ -44,17 +44,45 @@
             gap: 20px;
         }
 
+        /* ВЕРХНИЙ СТАТУС-БАР JARVIS */
+        .jarvis-hud-top {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--accent);
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-shadow: 0 0 8px var(--glow-color);
+            background: rgba(6, 182, 212, 0.03);
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(6, 182, 212, 0.1);
+            box-sizing: border-box;
+        }
+        .hud-status-pulse {
+            display: inline-block;
+            width: 8px; height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            margin-right: 6px;
+            box-shadow: 0 0 8px var(--accent);
+            animation: status-blink 2s infinite;
+        }
+        @keyframes status-blink { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+
         /* ПОИСКОВОЙ БЛОК */
         .search-hub {
             width: 100%;
             max-width: 600px;
             background: var(--bg-glass);
-            border-radius: 20px;
+            border-radius: 16px;
             padding: 14px 20px;
             backdrop-filter: blur(30px);
             -webkit-backdrop-filter: blur(30px);
             border: 1px solid var(--border-glass);
-            box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+            box-shadow: 0 0 30px rgba(6, 182, 212, 0.1);
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -76,12 +104,11 @@
             border: none;
             outline: none;
             color: #fff;
-            font-size: 16px;
-            font-weight: 500;
+            font-size: 15px;
+            font-family: inherit;
             padding-right: 40px;
         }
-
-        .search-field::placeholder { color: #4b5563; }
+        .search-field::placeholder { color: #334155; }
 
         .search-controls {
             position: absolute;
@@ -92,15 +119,15 @@
 
         .control-btn {
             width: 32px; height: 32px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.03);
+            border-radius: 4px;
+            background: rgba(6, 182, 212, 0.05);
             border: 1px solid var(--border-glass);
             cursor: pointer;
             display: flex; align-items: center; justify-content: center;
             transition: all 0.2s;
         }
-        .control-btn:hover { background: rgba(255, 255, 255, 0.1); border-color: var(--accent); }
-        .control-btn svg { width: 14px; height: 14px; fill: #a0a0aa; }
+        .control-btn:hover { background: rgba(6, 182, 212, 0.2); border-color: var(--accent); box-shadow: 0 0 8px var(--glow-color); }
+        .control-btn svg { width: 14px; height: 14px; fill: var(--accent); }
 
         .mic-btn.recording {
             background: rgba(239, 68, 68, 0.2); border-color: var(--record-color);
@@ -108,131 +135,123 @@
         }
         .mic-btn.recording svg { fill: var(--record-color); }
 
-        @keyframes pulse-mic { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
-
-        .mode-container { display: flex; align-items: center; gap: 8px; border-left: 1px solid rgba(255, 255, 255, 0.1); padding-left: 15px; }
-        .mode-label { font-size: 11px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; }
-        .mode-container.active .mode-label { color: #a5b4fc; }
-        .toggle-switch { position: relative; width: 34px; height: 18px; background: #1f1f2e; border-radius: 20px; cursor: pointer; transition: background 0.3s; }
-        .toggle-switch::before { content: ''; position: absolute; width: 12px; height: 12px; border-radius: 50%; background: #a0a0aa; top: 3px; left: 3px; transition: transform 0.3s; }
-        .mode-container.active .toggle-switch { background: var(--accent); }
-        .mode-container.active .toggle-switch::before { transform: translateX(16px); background: #fff; }
+        .mode-container { display: flex; align-items: center; gap: 8px; border-left: 1px solid rgba(6, 182, 212, 0.2); padding-left: 15px; }
+        .mode-label { font-size: 11px; font-weight: 600; color: #475569; text-transform: uppercase; }
+        .mode-container.active .mode-label { color: var(--accent); text-shadow: 0 0 5px var(--glow-color); }
+        .toggle-switch { position: relative; width: 34px; height: 18px; background: #0f172a; border-radius: 4px; border: 1px solid rgba(6, 182, 212, 0.3); cursor: pointer; }
+        .toggle-switch::before { content: ''; position: absolute; width: 10px; height: 10px; background: #475569; top: 3px; left: 3px; transition: transform 0.2s; }
+        .mode-container.active .toggle-switch { border-color: var(--accent); }
+        .mode-container.active .toggle-switch::before { transform: translateX(16px); background: var(--accent); box-shadow: 0 0 5px var(--accent); }
 
         /* КАТЕГОРИИ */
-        .categories-bar {
-            display: flex; gap: 8px; width: 100%; max-width: 800px; overflow-x: auto; padding: 4px 0;
-        }
+        .categories-bar { display: flex; gap: 8px; width: 100%; max-width: 800px; overflow-x: auto; padding: 4px 0; }
         .categories-bar::-webkit-scrollbar { height: 0px; }
         .cat-chip {
-            padding: 6px 14px; border-radius: 12px; background: rgba(255,255,255,0.02);
-            border: 1px solid var(--border-glass); color: #888; font-size: 12px; font-weight: 600;
-            cursor: pointer; transition: all 0.2s; white-space: nowrap;
+            padding: 6px 14px; border-radius: 4px; background: rgba(6, 182, 212, 0.02);
+            border: 1px solid rgba(6, 182, 212, 0.2); color: #64748b; font-size: 11px;
+            cursor: pointer; transition: all 0.2s; white-space: nowrap; font-family: inherit;
         }
-        .cat-chip:hover, .cat-chip.active { background: rgba(99, 102, 241, 0.1); border-color: var(--accent); color: #fff; box-shadow: 0 0 10px rgba(99,102,241,0.15); }
+        .cat-chip:hover, .cat-chip.active { background: rgba(6, 182, 212, 0.15); border-color: var(--accent); color: #fff; box-shadow: 0 0 10px rgba(6, 182, 212, 0.2); }
 
         /* КОНТЕЙНЕР ЯРЛЫКОВ */
         .shortcuts-container {
             display: grid; grid-template-columns: repeat(auto-fill, minmax(85px, 1fr)); gap: 24px;
             width: 100%; max-width: 800px; max-height: 48vh; overflow-y: auto; padding: 25px;
-            background: var(--bg-glass); border-radius: 24px; backdrop-filter: blur(30px);
-            border: 1px solid var(--border-glass); box-shadow: 0 40px 90px rgba(0, 0, 0, 0.7); box-sizing: border-box;
-            transition: all 0.3s ease;
+            background: var(--bg-glass); border-radius: 16px; backdrop-filter: blur(30px);
+            border: 1px solid var(--border-glass); box-shadow: 0 0 40px rgba(0,0,0,0.5); box-sizing: border-box;
         }
-        .shortcuts-container::-webkit-scrollbar { width: 5px; }
-        .shortcuts-container::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.08); border-radius: 10px; }
+        .shortcuts-container::-webkit-scrollbar { width: 4px; }
+        .shortcuts-container::-webkit-scrollbar-thumb { background: rgba(6, 182, 212, 0.3); }
 
         .shortcut-item {
             display: flex; flex-direction: column; align-items: center; position: relative;
-            color: #a0a0aa; font-size: 12px; font-weight: 500; cursor: grab;
-            transition: transform 0.2s cubic-bezier(0.2, 1, 0.2, 1), color 0.2s, opacity 0.2s;
+            color: #64748b; font-size: 12px; cursor: grab; transition: all 0.2s cubic-bezier(0.2, 1, 0.2, 1);
         }
-        .shortcut-item:active { cursor: grabbing; }
-        .shortcut-item.dragging { opacity: 0.4; transform: scale(0.85); z-index: 10; }
+        .shortcut-item.dragging { opacity: 0.3; transform: scale(0.9); }
 
         .shortcut-icon-wrapper {
-            width: 58px; height: 58px; background: rgba(255, 255, 255, 0.02); border-radius: 18px;
+            width: 58px; height: 58px; background: rgba(6, 182, 212, 0.02); border-radius: 12px;
             display: flex; align-items: center; justify-content: center; margin-bottom: 10px;
-            border: 1px solid var(--border-glass); box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
-            overflow: hidden; transition: all 0.25s; pointer-events: none;
+            border: 1px solid rgba(6, 182, 212, 0.2); overflow: hidden; transition: all 0.2s; pointer-events: none;
         }
-        .shortcut-item:hover .shortcut-icon-wrapper { background: rgba(255, 255, 255, 0.08); border-color: rgba(99, 102, 241, 0.4); box-shadow: 0 12px 25px var(--glow-color); }
-        .shortcut-item:hover { color: #fff; transform: translateY(-4px); }
+        .shortcut-item:hover .shortcut-icon-wrapper { background: rgba(6, 182, 212, 0.1); border-color: var(--accent); box-shadow: 0 0 15px var(--glow-color); }
+        .shortcut-item:hover { color: #fff; transform: translateY(-2px); text-shadow: 0 0 5px rgba(255,255,255,0.5); }
 
-        .shortcut-img { width: 100%; height: 100%; object-fit: cover; display: none; image-rendering: -webkit-optimize-contrast; }
-        .shortcut-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 600; color: white; }
+        .shortcut-img { width: 100%; height: 100%; object-fit: cover; display: none; }
+        .shortcut-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 16px; color: white; }
         .shortcut-title { text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; pointer-events: none; }
 
         .options-btn {
-            position: absolute; top: -6px; right: -2px; width: 20px; height: 20px; border-radius: 50%;
-            background: #0d0d14; border: 1px solid rgba(255, 255, 255, 0.15); color: #a0a0aa;
+            position: absolute; top: -6px; right: -2px; width: 20px; height: 20px; border-radius: 4px;
+            background: #060a12; border: 1px solid rgba(6, 182, 212, 0.3); color: #64748b;
             display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0; z-index: 4; font-size: 10px;
         }
         .shortcut-item:hover .options-btn { opacity: 1; }
-        .options-btn:hover { color: #fff; background: var(--accent); border-color: var(--accent); }
+        .options-btn:hover { color: #fff; background: var(--accent); }
 
         .context-menu {
-            display: none; position: absolute; top: 20px; right: -2px; background: #09090f;
-            border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 12px; box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            display: none; position: absolute; top: 20px; right: -2px; background: #060a12;
+            border: 1px solid var(--accent); border-radius: 6px; box-shadow: 0 0 15px rgba(6,182,212,0.3);
             z-index: 100; overflow: hidden; width: 120px;
         }
         .context-menu.active { display: block; }
-        .context-menu-item { padding: 9px 12px; color: #c5c5d0; cursor: pointer; font-size: 11px; }
-        .context-menu-item:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+        .context-menu-item { padding: 9px 12px; color: #64748b; cursor: pointer; font-size: 11px; }
+        .context-menu-item:hover { background: rgba(6, 182, 212, 0.15); color: #fff; }
         .context-menu-item.delete { color: #f87171; }
 
-        .add-button .shortcut-icon-wrapper { border: 1px dashed rgba(255, 255, 255, 0.25); background: transparent; box-shadow: none; pointer-events: auto; }
-        .add-button:hover .shortcut-icon-wrapper { border-style: solid; border-color: #fff; }
-        .add-button .plus-sign { font-size: 22px; color: #a0a0aa; }
+        .add-button .shortcut-icon-wrapper { border: 1px dashed rgba(6, 182, 212, 0.4); background: transparent; pointer-events: auto; }
+        .add-button:hover .shortcut-icon-wrapper { border-style: solid; border-color: var(--accent); }
+        .add-button .plus-sign { font-size: 20px; color: var(--accent); }
 
         /* НИЖНЯЯ ПАНЕЛЬ */
-        .system-footer {
-            width: 100%; max-width: 800px; display: flex; justify-content: space-between; align-items: center; padding: 0 10px; box-sizing: border-box;
-        }
-        .footer-left, .footer-right { display: flex; gap: 12px; }
-        .sys-link { font-size: 11px; color: #4b5563; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; transition: color 0.2s; }
-        .sys-link:hover { color: var(--accent); }
+        .system-footer { width: 100%; max-width: 800px; display: flex; justify-content: space-between; align-items: center; padding: 0 10px; box-sizing: border-box; }
+        .footer-left, .footer-right { display: flex; gap: 16px; }
+        .sys-link { font-size: 11px; color: #334155; cursor: pointer; letter-spacing: 1px; transition: color 0.2s; }
+        .sys-link:hover { color: var(--accent); text-shadow: 0 0 5px var(--glow-color); }
 
         /* МОДАЛКА */
         .modal {
-            display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.95);
-            background: #06060a; padding: 25px; border-radius: 24px; box-shadow: 0 40px 90px rgba(0, 0, 0, 0.8);
-            z-index: 10; border: 1px solid rgba(255, 255, 255, 0.1); width: 90%; max-width: 300px; transition: all 0.2s;
+            display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: #060a12; padding: 25px; border-radius: 12px; box-shadow: 0 0 30px rgba(6, 182, 212, 0.3);
+            z-index: 10; border: 1px solid var(--accent); width: 90%; max-width: 300px;
         }
-        .modal.active { display: block; transform: translate(-50%, -50%) scale(1); }
-        .modal h3 { margin: 0 0 15px 0; font-size: 16px; color: #fff; text-align: center;}
+        .modal.active { display: block; }
+        .modal h3 { margin: 0 0 15px 0; font-size: 14px; color: var(--accent); text-align: center; letter-spacing: 1px;}
         .modal input {
             display: block; margin-bottom: 12px; padding: 10px 14px; width: calc(100% - 28px);
-            background: #11111a; border: 1px solid rgba(255, 255, 255, 0.08); color: #fff; border-radius: 12px; font-size: 13px; outline: none;
+            background: #020408; border: 1px solid rgba(6, 182, 212, 0.3); color: #fff; border-radius: 4px; font-size: 13px; outline: none; font-family: inherit;
         }
+        .modal input:focus { border-color: var(--accent); box-shadow: 0 0 8px var(--glow-color); }
         .modal-buttons { display: flex; gap: 10px; margin-top: 20px; }
-        .modal button { flex: 1; padding: 11px; font-size: 13px; font-weight: 600; border-radius: 12px; cursor: pointer; border: none; }
-        .save-btn { background: #4f46e5; color: white; }
-        .cancel-btn { background: #191924; color: #a0a0aa; }
+        .modal button { flex: 1; padding: 11px; font-size: 12px; border-radius: 4px; cursor: pointer; border: none; font-family: inherit; }
+        .save-btn { background: var(--accent); color: black; font-weight: bold; }
+        .cancel-btn { background: #1e293b; color: #64748b; }
 
         /* ЗАМЕТКИ */
         .notes-sidebar {
             position: fixed; top: 0; left: -320px; width: 300px; height: 100%;
-            background: rgba(6, 6, 10, 0.75); border-right: 1px solid var(--border-glass);
+            background: rgba(6, 10, 18, 0.85); border-right: 1px solid var(--border-glass);
             backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px);
             z-index: 6; padding: 30px 20px; box-sizing: border-box;
-            display: flex; flex-direction: column; gap: 15px; transition: left 0.3s ease;
+            display: flex; flex-direction: column; gap: 15px; transition: left 0.3s cubic-bezier(0.2, 1, 0.2, 1);
         }
-        .notes-sidebar.active { left: 0; box-shadow: 30px 0 60px rgba(0,0,0,0.5); }
-        .notes-header { display: flex; justify-content: space-between; align-items: center; color: white; }
-        .notes-header h3 { margin: 0; font-size: 16px; letter-spacing: 0.5px; }
+        .notes-sidebar.active { left: 0; box-shadow: 15px 0 30px rgba(6,182,212,0.15); }
+        .notes-header { display: flex; justify-content: space-between; align-items: center; color: var(--accent); }
+        .notes-header h3 { margin: 0; font-size: 14px; letter-spacing: 1px; }
         .notes-textarea {
-            width: 100%; flex-grow: 1; background: rgba(0,0,0,0.2); border: 1px solid var(--border-glass);
-            border-radius: 16px; padding: 15px; color: #e4e4e7; font-size: 13px; line-height: 1.5;
-            resize: none; outline: none; box-sizing: border-box;
+            width: 100%; flex-grow: 1; background: rgba(0,0,0,0.3); border: 1px solid rgba(6, 182, 212, 0.2);
+            border-radius: 8px; padding: 15px; color: #e2e8f0; font-size: 13px; line-height: 1.5;
+            resize: none; outline: none; box-sizing: border-box; font-family: inherit;
         }
+        .notes-textarea:focus { border-color: var(--accent); }
 
-        .overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(10px); z-index: 5; }
+        .overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(5px); z-index: 5; }
         .overlay.active { display: block; }
 
         @media (max-width: 600px) {
             .shortcuts-container { grid-template-columns: repeat(auto-fill, minmax(75px, 1fr)); gap: 15px; padding: 15px; }
             .search-hub { padding: 12px 16px; flex-direction: column; align-items: stretch; gap: 10px; }
-            .mode-container { border-left: none; padding-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 8px; justify-content: space-between; }
+            .mode-container { border-left: none; padding-left: 0; border-top: 1px solid rgba(6, 182, 212, 0.2); padding-top: 8px; justify-content: space-between; }
         }
     </style>
 </head>
@@ -241,12 +260,19 @@
     <canvas id="webgl-bg"></canvas>
 
     <div class="ui-wrapper">
+        <!-- ВЕРХНИЙ СТАТУС БАР -->
+        <div class="jarvis-hud-top">
+            <div><span class="hud-status-pulse"></span>JARVIS: ONLINE</div>
+            <div id="hudBattery">SYS_BATTERY: ЧТЕНИЕ...</div>
+            <div id="hudClock">00:00:00</div>
+        </div>
+
         <!-- ПОИСКОВОЙ БЛОК -->
         <div class="search-hub">
             <div class="search-main-part">
                 <input type="text" class="search-field" id="searchField" placeholder="Поиск среди сохраненных ссылок..." autocomplete="off">
                 <div class="search-controls">
-                    <button class="control-btn mic-btn" id="micBtn" title="Голосовой поиск">
+                    <button class="control-btn mic-btn" id="micBtn" title="Голосовой ввод">
                         <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg>
                     </button>
                 </div>
@@ -259,7 +285,7 @@
 
         <!-- КАТЕГОРИИ -->
         <div class="categories-bar" id="categoriesBar">
-            <div class="cat-chip active" onclick="selectCategory('all')">Все ссылки</div>
+            <div class="cat-chip active" onclick="selectCategory('all')">Все системы</div>
         </div>
 
         <!-- ЯРЛЫКИ -->
@@ -273,11 +299,11 @@
         <!-- СИСТЕМНЫЙ ФУТЕР -->
         <div class="system-footer">
             <div class="footer-left">
-                <div class="sys-link" onclick="toggleNotes(true)">Заметки</div>
+                <div class="sys-link" onclick="toggleNotes(true)">Бортовой Журнал</div>
             </div>
             <div class="footer-right">
-                <div class="sys-link" onclick="exportData()">Экспорт</div>
-                <div class="sys-link" onclick="triggerImport()">Импорт</div>
+                <div class="sys-link" onclick="exportData()">Бэкап матриц</div>
+                <div class="sys-link" onclick="triggerImport()">Загрузить данные</div>
                 <input type="file" id="importFile" style="display:none" onchange="importData(this)">
             </div>
         </div>
@@ -286,35 +312,103 @@
     <!-- ЗАМЕТКИ -->
     <div class="notes-sidebar" id="notesSidebar">
         <div class="notes-header">
-            <h3>CYBER_NOTES</h3>
+            <h3>LOG_JOURNAL</h3>
             <div class="sys-link" onclick="toggleNotes(false)">Закрыть</div>
         </div>
-        <textarea class="notes-textarea" id="notesArea" placeholder="Пиши сюда всё, что нужно временно сохранить..."></textarea>
+        <textarea class="notes-textarea" id="notesArea" placeholder="Ввод оперативных данных..."></textarea>
     </div>
 
     <!-- МОДАЛКА -->
     <div class="overlay" id="overlay" onclick="closeAllPanels()"></div>
     <div class="modal" id="modal">
-        <h3 id="modalTitle">Новый ярлык</h3>
-        <input type="text" id="siteName" placeholder="Название">
-        <input type="text" id="siteUrl" placeholder="Ссылка">
-        <input type="text" id="siteCat" placeholder="Категория (например: Работа, Dev)">
+        <h3 id="modalTitle">Инициализация ссылки</h3>
+        <input type="text" id="siteName" placeholder="Имя директории">
+        <input type="text" id="siteUrl" placeholder="URL-адрес">
+        <input type="text" id="siteCat" placeholder="Сектор (Категория)">
         <div class="modal-buttons">
             <button class="cancel-btn" onclick="closeModal()">Отмена</button>
-            <button class="save-btn" onclick="saveShortcut()">Сохранить</button>
+            <button class="save-btn" onclick="saveShortcut()">Записать</button>
         </div>
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
     <script>
-        // УМНЫЙ ПОИСК
+        // ==========================================
+        // УМНЫЙ АУДИО-ДВИЖОК JARVIS (Синтез + Звуковые эффекты)
+        // ==========================================
+        let audioCtx = null;
+
+        function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+
+        // Синтезатор футуристических кликов (генерация звука кодом)
+        function playSound(type) {
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
+
+                if (type === 'click') {
+                    osc.type = 'sine'; osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(1500, audioCtx.currentTime + 0.04);
+                    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+                    osc.start(); osc.stop(audioCtx.currentTime + 0.04);
+                } else if (type === 'hover') {
+                    osc.type = 'triangle'; osc.frequency.setValueAtTime(1200, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.02, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.02);
+                    osc.start(); osc.stop(audioCtx.currentTime + 0.02);
+                } else if (type === 'action') {
+                    osc.type = 'square'; osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+                    osc.frequency.setValueAtTime(900, audioCtx.currentTime + 0.05);
+                    gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+                    osc.start(); osc.stop(audioCtx.currentTime + 0.15);
+                }
+            } catch(e){}
+        }
+
+        // Речевой модуль Джарвиса
+        function speak(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // Прерываем прошлую фразу
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'ru-RU'; utterance.rate = 1.05; utterance.pitch = 0.85; // Низкий, солидный голос
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // Приветствие системы при первом клике по экрану
+        window.addEventListener('click', function welcome() {
+            speak("Система запущена. С возвращением, сэр.");
+            window.removeEventListener('click', welcome);
+        });
+
+        // ==========================================
+        // HUD И ЧАСЫ
+        // ==========================================
+        function updateHUD() {
+            const now = new Date();
+            document.getElementById('hudClock').innerText = now.toTimeString().split(' ')[0];
+        }
+        setInterval(updateHUD, 1000); updateHUD();
+
+        if (navigator.getBattery) {
+            navigator.getBattery().then(battery => {
+                const updateBat = () => { document.getElementById('hudBattery').innerText = `SYS_PWR: ${Math.round(battery.level * 100)}%`; };
+                updateBat(); battery.addEventListener('levelchange', updateBat);
+            });
+        }
+
+        // ПОИСК
         const searchField = document.getElementById('searchField');
         const micBtn = document.getElementById('micBtn');
         const modeContainer = document.getElementById('modeContainer');
 
         let isGoogleMode = false, isRecording = false;
-        let recognition, audioContext, audioAnalyser, dataArray, audioStream;
+        let recognition, audioAnalyser, dataArray, audioStream;
         let currentCategory = 'all';
 
         const rusToLatMap = { 'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'e','ж':'zh','з':'z','и':'i','й':'y','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f','х':'kh','ц':'ts','ч':'ch','ш':'sh','щ':'shch','ы':'y','э':'e','ю':'yu','я':'ya' };
@@ -323,14 +417,16 @@
         function transliterate(text) { return text.split('').map(char => rusToLatMap[char] || char).join(''); }
 
         function toggleSearchMode() {
+            playSound('action');
             isGoogleMode = !isGoogleMode;
             modeContainer.classList.toggle('active', isGoogleMode);
-            searchField.placeholder = isGoogleMode ? "Поиск в Google..." : "Поиск среди сохраненных ссылок...";
+            searchField.placeholder = isGoogleMode ? "Глобальный поиск в Google..." : "Поиск среди сохраненных ссылок...";
+            speak(isGoogleMode ? "Перевожу в режим глобального поиска" : "Локальный поиск активирован");
             if (!isGoogleMode) filterShortcuts(searchField.value);
             searchField.focus();
         }
 
-        searchField.addEventListener('input', (e) => { if (!isGoogleMode) filterShortcuts(e.target.value); });
+        searchField.addEventListener('input', (e) => { filterShortcuts(e.target.value); });
 
         function filterShortcuts(query) {
             const cleanQuery = query.toLowerCase().trim();
@@ -354,9 +450,20 @@
         }
 
         searchField.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' && isGoogleMode) {
+            if (e.key === 'Enter') {
                 const query = searchField.value.trim();
-                if (query) window.open('https://www.google.com/search?q=' + encodeURIComponent(query), '_blank');
+                if (!query) return;
+                
+                if (isGoogleMode) {
+                    speak("Ищу в сети.");
+                    window.open('https://www.google.com/search?q=' + encodeURIComponent(query), '_blank');
+                } else {
+                    const visibleItems = document.querySelectorAll('.shortcut-item:not(.add-button)[style*="display: flex"]');
+                    if (visibleItems.length === 1) {
+                        speak("Открываю директорию.");
+                        visibleItems[0].click();
+                    }
+                }
             }
         });
 
@@ -368,20 +475,24 @@
                 let res = e.results[0][0].transcript.trim();
                 if (res.endsWith('.')) res = res.slice(0, -1);
                 searchField.value = res;
-                if (isGoogleMode) { window.open('https://www.google.com/search?q=' + encodeURIComponent(res), '_blank'); stopRecording(); }
-                else { filterShortcuts(res); stopRecording(); }
+                speak(`Принято: ${res}`);
+                if (isGoogleMode) { window.open('https://www.google.com/search?q=' + encodeURIComponent(res), '_blank'); }
+                else { filterShortcuts(res); }
+                stopRecording();
             };
             recognition.onend = () => stopRecording();
-            recognition.onerror = () => stopRecording();
+            recognition.onerror = () => { speak("Ошибка распознавания аудиопотока."); stopRecording(); };
         } else { micBtn.style.display = 'none'; }
 
         micBtn.addEventListener('click', () => { if (!isRecording) startRecording(); else stopRecording(); });
 
         function startRecording() {
-            isRecording = true; micBtn.classList.add('recording'); searchField.placeholder = "Слушаю вас..."; recognition.start();
+            playSound('action'); isRecording = true; micBtn.classList.add('recording'); searchField.placeholder = "Прослушивание окружения...";
+            speak("Слушаю команду.");
+            if (recognition) recognition.start();
             navigator.mediaDevices.getUserMedia({ audio: true }).then(res => {
                 audioStream = res;
-                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
                 const source = audioContext.createMediaStreamSource(res);
                 audioAnalyser = audioContext.createAnalyser(); source.connect(audioAnalyser);
                 audioAnalyser.fftSize = 64; dataArray = new Uint8Array(audioAnalyser.frequencyBinCount);
@@ -389,22 +500,24 @@
         }
         function stopRecording() {
             if (!isRecording) return; isRecording = false; micBtn.classList.remove('recording');
-            searchField.placeholder = isGoogleMode ? "Поиск в Google..." : "Поиск среди сохраненных ссылок...";
+            searchField.placeholder = isGoogleMode ? "Глобальный поиск в Google..." : "Поиск среди сохраненных ссылок...";
             if (recognition) recognition.stop(); if (audioStream) audioStream.getTracks().forEach(t => t.stop()); audioAnalyser = null;
         }
 
-        // ЗАМЕТКИ
+        // ЖУРНАЛ (ЗАМЕТКИ)
         const notesSidebar = document.getElementById('notesSidebar');
         const notesArea = document.getElementById('notesArea');
         notesArea.value = localStorage.getItem('cyber_notes_data') || '';
         notesArea.addEventListener('input', (e) => localStorage.setItem('cyber_notes_data', e.target.value));
 
         function toggleNotes(show) {
+            playSound('action');
             notesSidebar.classList.toggle('active', show);
             document.getElementById('overlay').classList.toggle('active', show);
+            if(show) speak("Бортовой журнал развернут.");
         }
 
-        // ХРАНИЛИЩЕ И КАТЕГОРИИ
+        // ХРАНИЛИЩЕ
         const wrapper = document.getElementById('shortcutsWrapper');
         const modal = document.getElementById('modal');
         let shortcuts = JSON.parse(localStorage.getItem('my_shortcuts')) || [];
@@ -423,22 +536,20 @@
                 itemDiv.setAttribute('data-cat', item.category ? item.category.toLowerCase().trim() : 'all');
 
                 itemDiv.addEventListener('click', (e) => {
-                    if (!e.target.closest('.options-btn') && !e.target.closest('.context-menu')) window.open(item.url, '_blank');
+                    if (!e.target.closest('.options-btn') && !e.target.closest('.context-menu')) {
+                        playSound('click');
+                        window.open(item.url, '_blank');
+                    }
                 });
+                itemDiv.addEventListener('mouseenter', () => playSound('hover'));
 
-                // ИДЕАЛЬНЫЙ ДРАГ-ЭНД-ДРОП С СЕТОЧНЫМ ТРЕКИНГОМ
-                itemDiv.addEventListener('dragstart', (e) => {
-                    itemDiv.classList.add('dragging');
-                    e.dataTransfer.effectAllowed = 'move';
-                });
-                itemDiv.addEventListener('dragend', () => {
-                    itemDiv.classList.remove('dragging');
-                    saveNewOrder();
-                });
+                // ДРАГ-ЭНД-ДРОП
+                itemDiv.addEventListener('dragstart', (e) => { itemDiv.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; });
+                itemDiv.addEventListener('dragend', () => { itemDiv.classList.remove('dragging'); saveNewOrder(); });
 
                 const optionsBtn = document.createElement('div');
                 optionsBtn.className = 'options-btn'; optionsBtn.innerHTML = '&#8942;';
-                optionsBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleContextMenu(index); });
+                optionsBtn.addEventListener('click', (e) => { e.stopPropagation(); playSound('click'); toggleContextMenu(index); });
 
                 const contextMenu = document.createElement('div');
                 contextMenu.className = 'context-menu'; contextMenu.id = `menu-${index}`;
@@ -454,10 +565,10 @@
                 const iconWrapper = document.createElement('div'); iconWrapper.className = 'shortcut-icon-wrapper';
                 const placeholder = document.createElement('div'); placeholder.className = 'shortcut-placeholder';
                 const charCode = item.name.charCodeAt(0) || 65;
-                placeholder.style.background = `linear-gradient(135deg, hsl(${(charCode * 12) % 360}, 70%, 45%), hsl(${((charCode * 12) + 60) % 360}, 80%, 35%))`;
+                placeholder.style.background = `linear-gradient(135deg, hsl(${(charCode * 25) % 360}, 60%, 25%), #020408)`;
                 placeholder.innerText = item.name.charAt(0).toUpperCase();
 
-                // КРИСТАЛЬНО ЧЁТКИЕ ИКОНКИ (sz=128)
+                // ЧЕТКИЕ ИКОНКИ
                 const img = document.createElement('img'); img.className = 'shortcut-img';
                 const domain = item.url.replace(/^(?:https?:\/\/)?(?:www\.)?/i, "").split('/')[0];
                 img.src = `https://www.google.com/s2/favicons?domain=${domain}&sz=128`;
@@ -475,12 +586,11 @@
             });
 
             renderCategoriesBar(cats);
-            filterShortcuts(searchField.value);
         }
 
         function renderCategoriesBar(catsSet) {
             const bar = document.getElementById('categoriesBar');
-            bar.innerHTML = `<div class="cat-chip ${currentCategory === 'all' ? 'active' : ''}" onclick="selectCategory('all')">Все ссылки</div>`;
+            bar.innerHTML = `<div class="cat-chip ${currentCategory === 'all' ? 'active' : ''}" onclick="selectCategory('all')">Все системы</div>`;
             catsSet.forEach(cat => {
                 const lower = cat.toLowerCase();
                 bar.innerHTML += `<div class="cat-chip ${currentCategory === lower ? 'active' : ''}" onclick="selectCategory('${lower}')">${cat}</div>`;
@@ -488,13 +598,14 @@
         }
 
         function selectCategory(cat) {
+            playSound('click');
             currentCategory = cat;
             document.querySelectorAll('.cat-chip').forEach(chip => chip.classList.remove('active'));
             event.target.classList.add('active');
             filterShortcuts(searchField.value);
         }
 
-        // ПЛАВНЫЙ И ТОЧНЫЙ АЛГОРИТМ ДЛЯ GRID SORTING
+        // GRID SORTING
         wrapper.addEventListener('dragover', e => {
             e.preventDefault();
             const dragging = document.querySelector('.dragging');
@@ -506,11 +617,8 @@
                 return e.clientX < box.left + box.width / 2 && e.clientY < box.top + box.height / 2;
             });
 
-            if (nextTarget) {
-                wrapper.insertBefore(dragging, nextTarget);
-            } else {
-                wrapper.insertBefore(dragging, wrapper.lastElementChild);
-            }
+            if (nextTarget) wrapper.insertBefore(dragging, nextTarget);
+            else wrapper.insertBefore(dragging, wrapper.lastElementChild);
         });
 
         function saveNewOrder() {
@@ -530,34 +638,36 @@
         }
         window.addEventListener('click', () => document.querySelectorAll('.context-menu').forEach(m => m.classList.remove('active')));
 
-        function openModal() { editIndex = null; document.getElementById('modalTitle').innerText = 'Новый ярлык'; modal.classList.add('active'); document.getElementById('overlay').classList.add('active'); }
-        function openEditModal(idx) { editIndex = idx; document.getElementById('modalTitle').innerText = 'Редактировать ярлык'; document.getElementById('siteName').value = shortcuts[idx].name; document.getElementById('siteUrl').value = shortcuts[idx].url; document.getElementById('siteCat').value = shortcuts[idx].category || ''; modal.classList.add('active'); document.getElementById('overlay').classList.add('active'); }
+        function openModal() { playSound('action'); editIndex = null; document.getElementById('modalTitle').innerText = 'Инициализация матрицы'; modal.classList.add('active'); document.getElementById('overlay').classList.add('active'); }
+        function openEditModal(idx) { playSound('action'); editIndex = idx; document.getElementById('modalTitle').innerText = 'Коррекция параметров'; document.getElementById('siteName').value = shortcuts[idx].name; document.getElementById('siteUrl').value = shortcuts[idx].url; document.getElementById('siteCat').value = shortcuts[idx].category || ''; modal.classList.add('active'); document.getElementById('overlay').classList.add('active'); }
         function closeModal() { modal.classList.remove('active'); document.getElementById('siteName').value = ''; document.getElementById('siteUrl').value = ''; document.getElementById('siteCat').value = ''; }
         function closeAllPanels() { closeModal(); toggleNotes(false); document.getElementById('overlay').classList.remove('active'); }
 
         function saveShortcut() {
+            playSound('action');
             const name = document.getElementById('siteName').value.trim();
             let url = document.getElementById('siteUrl').value.trim();
             const category = document.getElementById('siteCat').value.trim();
             if (!name || !url) return;
             if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
 
-            if (editIndex !== null) shortcuts[editIndex] = { name, url, category };
-            else shortcuts.push({ name, url, category });
+            if (editIndex !== null) { shortcuts[editIndex] = { name, url, category }; speak("Параметры изменены."); }
+            else { shortcuts.push({ name, url, category }); speak("Директория добавлена в базу."); }
 
             localStorage.setItem('my_shortcuts', JSON.stringify(shortcuts));
             renderShortcuts(); closeAllPanels();
         }
 
-        function deleteShortcut(idx) { shortcuts.splice(idx, 1); localStorage.setItem('my_shortcuts', JSON.stringify(shortcuts)); renderShortcuts(); }
+        function deleteShortcut(idx) { playSound('action'); shortcuts.splice(idx, 1); localStorage.setItem('my_shortcuts', JSON.stringify(shortcuts)); speak("Удалено."); renderShortcuts(); }
 
         // БЭКАПЫ
         function exportData() {
+            playSound('action'); speak("Выгружаю матрицы данных.");
             const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ shortcuts, notes: localStorage.getItem('cyber_notes_data') }));
-            const dlAnchor = document.createElement('a'); dlAnchor.setAttribute("href", dataStr); dlAnchor.setAttribute("download", "cyber_panel_backup.json");
+            const dlAnchor = document.createElement('a'); dlAnchor.setAttribute("href", dataStr); dlAnchor.setAttribute("download", "jarvis_backup.json");
             document.body.appendChild(dlAnchor); dlAnchor.click(); dlAnchor.remove();
         }
-        function triggerImport() { document.getElementById('importFile').click(); }
+        function triggerImport() { playSound('action'); document.getElementById('importFile').click(); }
         function importData(input) {
             const reader = new FileReader();
             reader.onload = function(e) {
@@ -566,15 +676,15 @@
                     if (parsed.shortcuts) {
                         shortcuts = parsed.shortcuts; localStorage.setItem('my_shortcuts', JSON.stringify(shortcuts));
                         if(parsed.notes) { localStorage.setItem('cyber_notes_data', parsed.notes); notesArea.value = parsed.notes; }
-                        renderShortcuts();
+                        speak("Импорт матриц завершен успешно."); renderShortcuts();
                     }
-                } catch(err) { alert('Ошибка чтения файла бэкапа.'); }
+                } catch(err) { speak("Ошибка десериализации файла."); }
             };
             reader.readAsText(input.files[0]);
         }
 
         // ==========================================
-        // 3D BACKGROUND (THREE.JS)
+        // 3D ЯДРО ДЖАРВИСА (THREE.JS)
         // ==========================================
         const canvas = document.querySelector('#webgl-bg');
         const scene = new THREE.Scene();
@@ -582,22 +692,22 @@
         const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
         renderer.setSize(window.innerWidth, window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-        const particleCount = 1800; const positions = new Float32Array(particleCount * 3); const colors = new Float32Array(particleCount * 3);
-        const col1 = new THREE.Color('#2563eb'), col2 = new THREE.Color('#6366f1'), col3 = new THREE.Color('#d946ef');
+        const particleCount = 2000; const positions = new Float32Array(particleCount * 3); const colors = new Float32Array(particleCount * 3);
+        const col1 = new THREE.Color('#083344'), col2 = new THREE.Color('#06b6d4'), col3 = new THREE.Color('#22d3ee');
 
         for (let i = 0; i < particleCount; i++) {
-            const r = Math.pow(Math.random(), 2.5) * 8; const theta = r * 2.0 + Math.random() * 0.4;
-            positions[i * 3] = Math.cos(theta) * r; positions[i * 3 + 1] = (Math.random() - 0.5) * r * 0.18; positions[i * 3 + 2] = Math.sin(theta) * r;
-            let finalCol = col1.clone(); finalCol.lerp(r < 3 ? col3 : col2, r / 8);
+            const r = Math.pow(Math.random(), 2) * 7; const theta = r * 3.0 + Math.random() * 0.5;
+            positions[i * 3] = Math.cos(theta) * r; positions[i * 3 + 1] = (Math.random() - 0.5) * r * 0.1; positions[i * 3 + 2] = Math.sin(theta) * r;
+            let finalCol = col1.clone(); finalCol.lerp(r < 2.5 ? col3 : col2, r / 7);
             colors[i * 3] = finalCol.r; colors[i * 3 + 1] = finalCol.g; colors[i * 3 + 2] = finalCol.b;
         }
 
         const geometry = new THREE.BufferGeometry();
         geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3)); geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-        const material = new THREE.PointsMaterial({ size: 0.04, vertexColors: true, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending });
+        const material = new THREE.PointsMaterial({ size: 0.03, vertexColors: true, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending });
         const vortex = new THREE.Points(geometry, material); scene.add(vortex);
 
-        const coreMesh = new THREE.Mesh(new THREE.SphereGeometry(0.55, 32, 32), new THREE.MeshBasicMaterial({ color: 0x6366f1, wireframe: true, transparent: true, opacity: 0.2 }));
+        const coreMesh = new THREE.Mesh(new THREE.SphereGeometry(0.5, 24, 24), new THREE.MeshBasicMaterial({ color: 0x06b6d4, wireframe: true, transparent: true, opacity: 0.25 }));
         scene.add(coreMesh);
 
         let targetX = 0, targetY = 0;
@@ -606,21 +716,19 @@
         const clock = new THREE.Clock();
         function animate() {
             const time = clock.getElapsedTime();
-            vortex.rotation.y = time * 0.12; coreMesh.rotation.x = time * 0.25; coreMesh.rotation.y = -time * 0.18;
+            vortex.rotation.y = time * 0.15; coreMesh.rotation.x = time * 0.2; coreMesh.rotation.y = -time * 0.15;
             
-            // Медитативная пульсация по умолчанию
-            let scaleFactor = 1 + Math.sin(time * 2.0) * 0.08;
+            let scaleFactor = 1 + Math.sin(time * 2.5) * 0.05;
 
-            // Если идет голосовой ввод, ядро взрывается от микрофона
             if (audioAnalyser && dataArray) {
                 audioAnalyser.getByteFrequencyData(dataArray);
                 const avg = dataArray.reduce((a, b) => a + b, 0) / dataArray.length;
-                scaleFactor = 1 + (avg / 75); material.size = 0.04 + (avg / 1300);
+                scaleFactor = 1 + (avg / 60); material.size = 0.03 + (avg / 1000);
             } else {
-                material.size = 0.04;
+                material.size = 0.03;
             }
             coreMesh.scale.set(scaleFactor, scaleFactor, scaleFactor);
-            vortex.rotation.x += (targetY * 0.3 - vortex.rotation.x) * 0.05; camera.position.x += (targetX * 3 - camera.position.x) * 0.05;
+            vortex.rotation.x += (targetY * 0.2 - vortex.rotation.x) * 0.05; camera.position.x += (targetX * 2 - camera.position.x) * 0.05;
 
             renderer.render(scene, camera); window.requestAnimationFrame(animate);
         }
