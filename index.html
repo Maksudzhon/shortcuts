@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>JARVIS: Операционная Панель</title>
+    <title>JARVIS: Ultimate OS</title>
     <style>
         :root {
             --glow-color: rgba(6, 182, 212, 0.4);
@@ -13,66 +14,148 @@
             --record-color: #ef4444;
         }
 
-        html, body {
-            margin: 0; padding: 0;
-            width: 100%; height: 100%;
+        .alarm-mode {
+            --glow-color: rgba(239, 68, 68, 0.5);
+            --border-glass: rgba(239, 68, 68, 0.3);
+            --accent: #ef4444;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
             overflow: hidden;
             background-color: #020408;
             font-family: "Courier New", Courier, monospace;
             user-select: none;
             -webkit-tap-highlight-color: transparent;
+            transition: background 0.5s;
         }
 
         #webgl-bg {
             position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
             z-index: 1;
             pointer-events: none;
+        }
+
+        /* HUD РАДАР МЫШИ */
+        #mouse-radar {
+            position: fixed;
+            width: 30px;
+            height: 30px;
+            border: 1px dashed var(--accent);
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 9999;
+            transition: width 0.1s, height 0.1s, border-color 0.3s;
+            box-shadow: 0 0 8px var(--glow-color);
+            opacity: 0.7;
+        }
+
+        #mouse-radar::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 4px;
+            height: 4px;
+            background: var(--accent);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        /* ИМИТАЦИЯ ЗАГРУЗКИ / СКАНИРОВАНИЯ */
+        #scanner-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #020408;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+            gap: 15px;
+            font-size: 14px;
+            letter-spacing: 2px;
+        }
+
+        .scanner-line {
+            width: 300px;
+            height: 2px;
+            background: var(--accent);
+            box-shadow: 0 0 10px var(--accent);
+            animation: scan 1.5s infinite;
+        }
+
+        @keyframes scan {
+
+            0%,
+            100% {
+                transform: translateY(-10px);
+                opacity: 0.3;
+            }
+
+            50% {
+                transform: translateY(10px);
+                opacity: 1;
+            }
         }
 
         .ui-wrapper {
             position: relative;
             z-index: 2;
-            width: 100%; height: 100%;
+            width: 100%;
+            height: 100%;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             box-sizing: border-box;
             padding: 20px;
-            gap: 20px;
+            gap: 15px;
+            opacity: 0;
+            transition: opacity 1s;
         }
 
-        /* ВЕРХНИЙ СТАТУС-БАР JARVIS */
+        /* ВЕРХНИЙ HUD С БОРТОВЫМ ЖУРНАЛОМ ЛОГОВ */
         .jarvis-hud-top {
             width: 100%;
-            max-width: 800px;
-            display: flex;
-            justify-content: space-between;
+            max-width: 900px;
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
             align-items: center;
             color: var(--accent);
-            font-size: 12px;
-            letter-spacing: 2px;
-            text-shadow: 0 0 8px var(--glow-color);
+            font-size: 11px;
+            letter-spacing: 1px;
+            text-shadow: 0 0 6px var(--glow-color);
             background: rgba(6, 182, 212, 0.03);
-            padding: 12px 20px;
+            padding: 10px 20px;
             border-radius: 10px;
             border: 1px solid var(--border-glass);
             box-sizing: border-box;
         }
-        .hud-status-pulse {
-            display: inline-block;
-            width: 8px; height: 8px;
-            background: var(--accent);
-            border-radius: 50%;
-            margin-right: 6px;
-            box-shadow: 0 0 8px var(--accent);
-            animation: status-blink 2s infinite;
-        }
-        @keyframes status-blink { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
 
-        /* ПОИСКОВОЙ БЛОК */
+        .hud-log-monitor {
+            color: #64748b;
+            font-size: 10px;
+            text-align: center;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        /* ПОИСК */
         .search-hub {
             width: 100%;
             max-width: 600px;
@@ -109,175 +192,538 @@
             padding-right: 40px;
             box-sizing: border-box;
         }
-        .search-field::placeholder { color: #334155; }
+
+        .search-field::placeholder {
+            color: #334155;
+        }
 
         .search-controls {
             position: absolute;
             right: 0;
             display: flex;
             align-items: center;
-            justify-content: center;
         }
 
         .control-btn {
-            width: 34px; height: 34px;
+            width: 34px;
+            height: 34px;
             border-radius: 6px;
             background: rgba(6, 182, 212, 0.05);
             border: 1px solid var(--border-glass);
             cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             transition: all 0.2s;
             padding: 0;
         }
-        .control-btn:hover { background: rgba(6, 182, 212, 0.2); border-color: var(--accent); box-shadow: 0 0 8px var(--glow-color); }
-        .control-btn svg { width: 16px; height: 16px; fill: var(--accent); display: block; }
+
+        .control-btn:hover {
+            background: rgba(6, 182, 212, 0.2);
+            border-color: var(--accent);
+            box-shadow: 0 0 8px var(--glow-color);
+        }
+
+        .control-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: var(--accent);
+        }
 
         .mic-btn.recording {
-            background: rgba(239, 68, 68, 0.2); border-color: var(--record-color);
-            box-shadow: 0 0 12px rgba(239, 68, 68, 0.4);
+            background: rgba(239, 68, 68, 0.2);
+            border-color: var(--record-color);
+            animation: pulse 1s infinite;
         }
-        .mic-btn.recording svg { fill: var(--record-color); }
 
-        .mode-container { display: flex; align-items: center; gap: 8px; border-left: 1px solid rgba(6, 182, 212, 0.2); padding-left: 15px; flex-shrink: 0; }
-        .mode-label { font-size: 11px; font-weight: 600; color: #475569; text-transform: uppercase; letter-spacing: 1px; }
-        .mode-container.active .mode-label { color: var(--accent); text-shadow: 0 0 5px var(--glow-color); }
-        .toggle-switch { position: relative; width: 34px; height: 18px; background: #0f172a; border-radius: 4px; border: 1px solid rgba(6, 182, 212, 0.3); cursor: pointer; }
-        .toggle-switch::before { content: ''; position: absolute; width: 10px; height: 10px; background: #475569; top: 3px; left: 3px; transition: transform 0.2s; }
-        .mode-container.active .toggle-switch { border-color: var(--accent); }
-        .mode-container.active .toggle-switch::before { transform: translateX(16px); background: var(--accent); box-shadow: 0 0 5px var(--accent); }
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+            }
 
-        /* КАТЕГОРИИ */
-        .categories-bar { display: flex; gap: 8px; width: 100%; max-width: 800px; overflow-x: auto; padding: 4px 0; box-sizing: border-box; }
-        .categories-bar::-webkit-scrollbar { height: 0px; }
-        .cat-chip {
-            padding: 6px 14px; border-radius: 4px; background: rgba(6, 182, 212, 0.02);
-            border: 1px solid rgba(6, 182, 212, 0.2); color: #64748b; font-size: 11px;
-            cursor: pointer; transition: all 0.2s; white-space: nowrap; font-family: inherit;
+            70% {
+                box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+            }
         }
-        .cat-chip:hover, .cat-chip.active { background: rgba(6, 182, 212, 0.15); border-color: var(--accent); color: #fff; box-shadow: 0 0 10px rgba(6, 182, 212, 0.2); }
 
-        /* КОНТЕЙНЕР ЯРЛЫКОВ */
-        .shortcuts-container {
-            display: grid; grid-template-columns: repeat(auto-fill, minmax(85px, 1fr)); gap: 24px;
-            width: 100%; max-width: 800px; max-height: 48vh; overflow-y: auto; padding: 25px;
-            background: var(--bg-glass); border-radius: 16px; backdrop-filter: blur(30px);
-            border: 1px solid var(--border-glass); box-shadow: 0 0 40px rgba(0,0,0,0.5); box-sizing: border-box;
+        .mode-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-left: 1px solid rgba(6, 182, 212, 0.2);
+            padding-left: 15px;
+            flex-shrink: 0;
         }
-        .shortcuts-container::-webkit-scrollbar { width: 4px; }
-        .shortcuts-container::-webkit-scrollbar-thumb { background: rgba(6, 182, 212, 0.3); }
 
-        .shortcut-item {
-            display: flex; flex-direction: column; align-items: center; position: relative;
-            color: #64748b; font-size: 12px; cursor: grab; transition: all 0.2s cubic-bezier(0.2, 1, 0.2, 1);
+        .mode-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #475569;
+            text-transform: uppercase;
         }
-        .shortcut-item.dragging { opacity: 0.3; transform: scale(0.9); }
 
-        .shortcut-icon-wrapper {
-            width: 58px; height: 58px; background: rgba(6, 182, 212, 0.02); border-radius: 12px;
-            display: flex; align-items: center; justify-content: center; margin-bottom: 10px;
-            border: 1px solid rgba(6, 182, 212, 0.2); overflow: hidden; transition: all 0.2s; pointer-events: none;
+        .mode-container.active .mode-label {
+            color: var(--accent);
+            text-shadow: 0 0 5px var(--glow-color);
         }
-        .shortcut-item:hover .shortcut-icon-wrapper { background: rgba(6, 182, 212, 0.1); border-color: var(--accent); box-shadow: 0 0 15px var(--glow-color); }
-        .shortcut-item:hover { color: #fff; transform: translateY(-2px); text-shadow: 0 0 5px rgba(255,255,255,0.5); }
 
-        .shortcut-img { width: 100%; height: 100%; object-fit: cover; display: none; }
-        .shortcut-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 16px; color: white; }
-        .shortcut-title { text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 100%; pointer-events: none; }
-
-        .options-btn {
-            position: absolute; top: -6px; right: -2px; width: 20px; height: 20px; border-radius: 4px;
-            background: #060a12; border: 1px solid rgba(6, 182, 212, 0.3); color: #64748b;
-            display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0; z-index: 4; font-size: 10px;
+        .toggle-switch {
+            position: relative;
+            width: 34px;
+            height: 18px;
+            background: #0f172a;
+            border-radius: 4px;
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            cursor: pointer;
         }
-        .shortcut-item:hover .options-btn { opacity: 1; }
-        .options-btn:hover { color: #fff; background: var(--accent); }
 
-        .context-menu {
-            display: none; position: absolute; top: 20px; right: -2px; background: #060a12;
-            border: 1px solid var(--accent); border-radius: 6px; box-shadow: 0 0 15px rgba(6,182,212,0.3);
-            z-index: 100; overflow: hidden; width: 120px;
+        .toggle-switch::before {
+            content: '';
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #475569;
+            top: 3px;
+            left: 3px;
+            transition: transform 0.2s;
         }
-        .context-menu.active { display: block; }
-        .context-menu-item { padding: 9px 12px; color: #64748b; cursor: pointer; font-size: 11px; }
-        .context-menu-item:hover { background: rgba(6, 182, 212, 0.15); color: #fff; }
-        .context-menu-item.delete { color: #f87171; }
 
-        .add-button .shortcut-icon-wrapper { border: 1px dashed rgba(6, 182, 212, 0.4); background: transparent; pointer-events: auto; }
-        .add-button:hover .shortcut-icon-wrapper { border-style: solid; border-color: var(--accent); }
-        .add-button .plus-sign { font-size: 20px; color: var(--accent); }
-
-        /* НИЖНЯЯ ПАНЕЛЬ */
-        .system-footer { width: 100%; max-width: 800px; display: flex; justify-content: space-between; align-items: center; padding: 0 10px; box-sizing: border-box; }
-        .footer-left, .footer-right { display: flex; gap: 16px; }
-        .sys-link { font-size: 11px; color: #334155; cursor: pointer; letter-spacing: 1px; transition: color 0.2s; }
-        .sys-link:hover { color: var(--accent); text-shadow: 0 0 5px var(--glow-color); }
-
-        /* МОДАЛКА */
-        .modal {
-            display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            background: #060a12; padding: 25px; border-radius: 12px; box-shadow: 0 0 30px rgba(6, 182, 212, 0.3);
-            z-index: 10; border: 1px solid var(--accent); width: 90%; max-width: 320px; box-sizing: border-box;
+        .mode-container.active .toggle-switch::before {
+            transform: translateX(16px);
+            background: var(--accent);
         }
-        .modal.active { display: block; }
-        .modal h3 { margin: 0 0 15px 0; font-size: 14px; color: var(--accent); text-align: center; letter-spacing: 1px;}
-        .modal input {
-            display: block; margin-bottom: 12px; padding: 10px 14px; width: 100%;
-            background: #020408; border: 1px solid rgba(6, 182, 212, 0.3); color: #fff; border-radius: 4px; font-size: 13px; outline: none; font-family: inherit;
+
+        /* ОСНОВНОЙ БЛОК И БУФЕР СНИППЕТОВ */
+        .workspace-layout {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+            max-width: 900px;
+            height: 50vh;
             box-sizing: border-box;
         }
-        .modal input:focus { border-color: var(--accent); box-shadow: 0 0 8px var(--glow-color); }
-        .modal-buttons { display: flex; gap: 10px; margin-top: 20px; }
-        .modal button { flex: 1; padding: 11px; font-size: 12px; border-radius: 4px; cursor: pointer; border: none; font-family: inherit; }
-        .save-btn { background: var(--accent); color: black; font-weight: bold; }
-        .cancel-btn { background: #1e293b; color: #64748b; }
+
+        .shortcuts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(85px, 1fr));
+            gap: 20px;
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: var(--bg-glass);
+            border-radius: 16px;
+            backdrop-filter: blur(30px);
+            border: 1px solid var(--border-glass);
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+            box-sizing: border-box;
+        }
+
+        .shortcuts-container::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .shortcuts-container::-webkit-scrollbar-thumb {
+            background: rgba(6, 182, 212, 0.3);
+        }
+
+        /* БУФЕР СНИППЕТОВ (БЫСТРЫЕ ЗАДАЧИ) */
+        .snippets-buffer {
+            width: 220px;
+            background: var(--bg-glass);
+            border-radius: 16px;
+            border: 1px solid var(--border-glass);
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            backdrop-filter: blur(30px);
+            box-sizing: border-box;
+        }
+
+        .snippets-title {
+            font-size: 11px;
+            color: var(--accent);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border-glass);
+            padding-bottom: 5px;
+        }
+
+        .snippets-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+
+        .snippet-item {
+            padding: 8px;
+            background: rgba(6, 182, 212, 0.03);
+            border: 1px solid rgba(6, 182, 212, 0.1);
+            border-radius: 6px;
+            color: #64748b;
+            font-size: 11px;
+            cursor: pointer;
+            transition: all 0.2s;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .snippet-item:hover {
+            background: rgba(6, 182, 212, 0.1);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        .shortcut-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            color: #64748b;
+            font-size: 11px;
+            cursor: grab;
+            transition: all 0.2s;
+        }
+
+        .shortcut-icon-wrapper {
+            width: 54px;
+            height: 54px;
+            background: rgba(6, 182, 212, 0.02);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+            border: 1px solid rgba(6, 182, 212, 0.2);
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .shortcut-item:hover .shortcut-icon-wrapper {
+            border-color: var(--accent);
+            box-shadow: 0 0 12px var(--glow-color);
+        }
+
+        .shortcut-item:hover {
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        .shortcut-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        .shortcut-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            color: white;
+        }
+
+        .shortcut-title {
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            width: 100%;
+        }
+
+        .options-btn {
+            position: absolute;
+            top: -4px;
+            right: -2px;
+            width: 18px;
+            height: 18px;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            z-index: 4;
+        }
+
+        .shortcut-item:hover .options-btn {
+            opacity: 1;
+        }
+
+        .context-menu {
+            display: none;
+            position: absolute;
+            top: 18px;
+            right: 0;
+            background: #060a12;
+            border: 1px solid var(--accent);
+            border-radius: 4px;
+            z-index: 100;
+            width: 100px;
+        }
+
+        .context-menu.active {
+            display: block;
+        }
+
+        .context-menu-item {
+            padding: 6px 10px;
+            color: #64748b;
+            cursor: pointer;
+            font-size: 10px;
+        }
+
+        .context-menu-item:hover {
+            background: rgba(6, 182, 212, 0.15);
+            color: #fff;
+        }
+
+        .add-button .shortcut-icon-wrapper {
+            border: 1px dashed rgba(6, 182, 212, 0.4);
+            pointer-events: auto;
+        }
+
+        .add-button .plus-sign {
+            font-size: 18px;
+            color: var(--accent);
+        }
+
+        /* МОДАЛКА И ОВЕРЛЕЙ */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #060a12;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(6, 182, 212, 0.3);
+            z-index: 10;
+            border: 1px solid var(--accent);
+            width: 90%;
+            max-width: 320px;
+            box-sizing: border-box;
+        }
+
+        .modal.active {
+            display: block;
+        }
+
+        .modal h3 {
+            margin: 0 0 15px 0;
+            font-size: 13px;
+            color: var(--accent);
+            text-align: center;
+            letter-spacing: 1px;
+        }
+
+        .modal input {
+            display: block;
+            margin-bottom: 12px;
+            padding: 10px;
+            width: 100%;
+            background: #020408;
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            color: #fff;
+            border-radius: 4px;
+            font-size: 12px;
+            outline: none;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal button {
+            flex: 1;
+            padding: 10px;
+            font-size: 11px;
+            border-radius: 4px;
+            cursor: pointer;
+            border: none;
+            font-family: inherit;
+        }
+
+        .save-btn {
+            background: var(--accent);
+            color: black;
+            font-weight: bold;
+        }
+
+        .cancel-btn {
+            background: #1e293b;
+            color: #64748b;
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            z-index: 5;
+        }
+
+        .overlay.active {
+            display: block;
+        }
+
+        /* КАТЕГОРИИ */
+        .categories-bar {
+            display: flex;
+            gap: 6px;
+            width: 100%;
+            max-width: 900px;
+            overflow-x: auto;
+            padding: 2px 0;
+        }
+
+        .cat-chip {
+            padding: 5px 12px;
+            border-radius: 4px;
+            border: 1px solid rgba(6, 182, 212, 0.2);
+            color: #64748b;
+            font-size: 10px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .cat-chip.active,
+        .cat-chip:hover {
+            background: rgba(6, 182, 212, 0.15);
+            border-color: var(--accent);
+            color: #fff;
+        }
 
         /* ЗАМЕТКИ */
         .notes-sidebar {
-            position: fixed; top: 0; left: -320px; width: 300px; height: 100%;
-            background: rgba(6, 10, 18, 0.85); border-right: 1px solid var(--border-glass);
-            backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px);
-            z-index: 6; padding: 30px 20px; box-sizing: border-box;
-            display: flex; flex-direction: column; gap: 15px; transition: left 0.3s cubic-bezier(0.2, 1, 0.2, 1);
+            position: fixed;
+            top: 0;
+            left: -320px;
+            width: 300px;
+            height: 100%;
+            background: rgba(6, 10, 18, 0.9);
+            border-right: 1px solid var(--border-glass);
+            backdrop-filter: blur(40px);
+            z-index: 6;
+            padding: 25px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            transition: left 0.3s ease;
         }
-        .notes-sidebar.active { left: 0; box-shadow: 15px 0 30px rgba(6,182,212,0.15); }
-        .notes-header { display: flex; justify-content: space-between; align-items: center; color: var(--accent); }
-        .notes-header h3 { margin: 0; font-size: 14px; letter-spacing: 1px; }
+
+        .notes-sidebar.active {
+            left: 0;
+        }
+
         .notes-textarea {
-            width: 100%; flex-grow: 1; background: rgba(0,0,0,0.3); border: 1px solid rgba(6, 182, 212, 0.2);
-            border-radius: 8px; padding: 15px; color: #e2e8f0; font-size: 13px; line-height: 1.5;
-            resize: none; outline: none; box-sizing: border-box; font-family: inherit;
+            width: 100%;
+            flex-grow: 1;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(6, 182, 212, 0.2);
+            border-radius: 6px;
+            padding: 12px;
+            color: #e2e8f0;
+            font-size: 12px;
+            resize: none;
+            outline: none;
+            font-family: inherit;
+            box-sizing: border-box;
         }
-        .notes-textarea:focus { border-color: var(--accent); }
 
-        .overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(5px); z-index: 5; }
-        .overlay.active { display: block; }
+        .system-footer {
+            width: 100%;
+            max-width: 900px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            color: #334155;
+            padding: 0 5px;
+            box-sizing: border-box;
+        }
 
-        @media (max-width: 600px) {
-            .shortcuts-container { grid-template-columns: repeat(auto-fill, minmax(75px, 1fr)); gap: 15px; padding: 15px; }
-            .search-hub { padding: 12px 16px; flex-direction: column; align-items: stretch; gap: 10px; }
-            .mode-container { border-left: none; padding-left: 0; border-top: 1px solid rgba(6, 182, 212, 0.2); padding-top: 8px; justify-content: space-between; }
+        .sys-link {
+            cursor: pointer;
+        }
+
+        .sys-link:hover {
+            color: var(--accent);
+        }
+
+        @media (max-width: 768px) {
+            .workspace-layout {
+                flex-direction: column;
+                height: auto;
+                max-height: 60vh;
+            }
+
+            .snippets-buffer {
+                width: 100%;
+                height: 120px;
+            }
+
+            .jarvis-hud-top {
+                grid-template-columns: 1fr;
+                gap: 5px;
+                text-align: center;
+            }
+
+            .hud-log-monitor {
+                order: 3;
+            }
         }
     </style>
 </head>
+
 <body>
+
+    <div id="mouse-radar"></div>
+
+    <!-- КОСМИЧЕСКИЙ СКАНЕР ПРИ СТАРТЕ -->
+    <div id="scanner-overlay" onclick="initializeSystem()">
+        <div>[ НАЖМИТЕ ДЛЯ ИНИЦИАЛИЗАЦИИ КВАНТОВОГО ЯДРА ]</div>
+        <div class="scanner-line"></div>
+        <div id="scanner-logs" style="font-size: 10px; color: #475569;">Ожидание авторизации...</div>
+    </div>
 
     <canvas id="webgl-bg"></canvas>
 
-    <div class="ui-wrapper">
-        <!-- ВЕРХНИЙ СТАТУС БАР -->
+    <div class="ui-wrapper" id="uiWrapper">
         <div class="jarvis-hud-top">
-            <div><span class="hud-status-pulse"></span>JARVIS: ONLINE</div>
-            <div id="hudBattery">SYS_BATTERY: ЧТЕНИЕ...</div>
-            <div id="hudClock">00:00:00</div>
+            <div>[JARVIS_CORE: ONLINE]</div>
+            <div class="hud-log-monitor" id="hudSystemLogs">Сетевые матрицы стабильны. Нарушений нет.</div>
+            <div id="hudClock" style="text-align: right;">00:00:00</div>
         </div>
 
-        <!-- ПОИСКОВОЙ БЛОК -->
         <div class="search-hub">
             <div class="search-main-part">
-                <input type="text" class="search-field" id="searchField" placeholder="Поиск среди сохраненных ссылок..." autocomplete="off">
+                <input type="text" class="search-field" id="searchField" placeholder="Запрос к локальным базам..."
+                    autocomplete="off">
                 <div class="search-controls">
-                    <button class="control-btn mic-btn" id="micBtn" title="Голосовой ввод">
-                        <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg>
+                    <button class="control-btn mic-btn" id="micBtn" title="Голосовой интерфейс">
+                        <svg viewBox="0 0 24 24">
+                            <path
+                                d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z" />
+                        </svg>
                     </button>
                 </div>
             </div>
@@ -287,47 +733,51 @@
             </div>
         </div>
 
-        <!-- КАТЕГОРИИ -->
-        <div class="categories-bar" id="categoriesBar">
-            <div class="cat-chip active" onclick="selectCategory('all')">Все системы</div>
-        </div>
+        <div class="categories-bar" id="categoriesBar"></div>
 
-        <!-- ЯРЛЫКИ -->
-        <div class="shortcuts-container" id="shortcutsWrapper">
-            <div class="shortcut-item add-button" onclick="openModal()">
-                <div class="shortcut-icon-wrapper"><span class="plus-sign">+</span></div>
-                <div class="shortcut-title">Добавить</div>
+        <!-- ОСНОВНАЯ СЕТКА + СНИППЕТЫ -->
+        <div class="workspace-layout">
+            <div class="shortcuts-container" id="shortcutsWrapper">
+                <div class="shortcut-item add-button" onclick="openModal()">
+                    <div class="shortcut-icon-wrapper"><span class="plus-sign">+</span></div>
+                    <div class="shortcut-title">Добавить</div>
+                </div>
+            </div>
+
+            <div class="snippets-buffer">
+                <div class="snippets-title">Буфер сниппетов</div>
+                <div class="snippets-list" id="snippetsList">
+                    <div class="snippet-item" onclick="copySnippet('git commit -m &quot;Update OS&quot;')">git commit -m
+                        "Update OS"</div>
+                    <div class="snippet-item" onclick="copySnippet('https://github.com')">Link: GitHub</div>
+                    <div class="snippet-item" onclick="copySnippet('console.log(&quot;Jarvis Active&quot;);')">JS
+                        Snippet</div>
+                </div>
             </div>
         </div>
 
-        <!-- СИСТЕМНЫЙ ФУТЕР -->
         <div class="system-footer">
-            <div class="footer-left">
-                <div class="sys-link" onclick="toggleNotes(true)">Бортовой Журнал</div>
-            </div>
-            <div class="footer-right">
-                <div class="sys-link" onclick="exportData()">Бэкап матриц</div>
-                <div class="sys-link" onclick="triggerImport()">Загрузить данные</div>
-                <input type="file" id="importFile" style="display:none" onchange="importData(this)">
-            </div>
+            <div class="sys-link" onclick="toggleNotes(true)">[Открыть Журнал Log]</div>
+            <div id="hudBattery">PWR_SYS: 100%</div>
+            <div class="sys-link" onclick="exportData()">[Выгрузка матриц]</div>
         </div>
     </div>
 
-    <!-- ЗАМЕТКИ -->
+    <!-- ОКНА -->
     <div class="notes-sidebar" id="notesSidebar">
-        <div class="notes-header">
-            <h3>LOG_JOURNAL</h3>
-            <div class="sys-link" onclick="toggleNotes(false)">Закрыть</div>
+        <div
+            style="display:flex; justify-content:space-between; color:var(--accent); font-size:12px; margin-bottom:10px;">
+            <span>LOG_JOURNAL</span>
+            <span class="sys-link" onclick="toggleNotes(false)">[Закрыть]</span>
         </div>
-        <textarea class="notes-textarea" id="notesArea" placeholder="Ввод оперативных данных..."></textarea>
+        <textarea class="notes-textarea" id="notesArea" placeholder="Запись оперативных данных..."></textarea>
     </div>
 
-    <!-- МОДАЛКА -->
     <div class="overlay" id="overlay" onclick="closeAllPanels()"></div>
     <div class="modal" id="modal">
         <h3 id="modalTitle">Инициализация ссылки</h3>
-        <input type="text" id="siteName" placeholder="Имя директории">
-        <input type="text" id="siteUrl" placeholder="URL-адрес">
+        <input type="text" id="siteName" placeholder="Имя узла">
+        <input type="text" id="siteUrl" placeholder="URL адрес">
         <input type="text" id="siteCat" placeholder="Сектор (Категория)">
         <div class="modal-buttons">
             <button class="cancel-btn" onclick="closeModal()">Отмена</button>
@@ -338,442 +788,310 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
     <script>
-        // ==========================================
-        // УМНЫЙ АУДИО-ДВИЖОК JARVIS
-        // ==========================================
+        // ЛОКАЛЬНЫЙ АНАЛИЗАТОР ЛОГОВ
+        function pushLog(text, isError = false) {
+            const monitor = document.getElementById('hudSystemLogs');
+            monitor.style.color = isError ? '#ef4444' : 'var(--accent)';
+            monitor.innerText = `[LOG]: ${text}`;
+        }
+
+        window.addEventListener('online', () => pushLog("Соединение восстановлено. Шлюзы открыты."));
+        window.addEventListener('offline', () => pushLog("Критический сбой связи. Автономный режим!", true));
+
+        // ИНТЕРАКТИВНЫЙ РАДАР МЫШИ
+        const radar = document.getElementById('mouse-radar');
+        window.addEventListener('mousemove', (e) => {
+            radar.style.left = e.clientX + 'px';
+            radar.style.top = e.clientY + 'px';
+        });
+        window.addEventListener('mousedown', () => { radar.style.width = '15px'; radar.style.height = '15px'; });
+        window.addEventListener('mouseup', () => { radar.style.width = '30px'; radar.style.height = '30px'; });
+
+        // УМНЫЙ АУДИО-ДВИЖОК
         let audioCtx = null;
-
         function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
-
         function playSound(type) {
             try {
                 initAudio();
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
+                const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
                 osc.connect(gain); gain.connect(audioCtx.destination);
-
                 if (type === 'click') {
-                    osc.type = 'sine'; osc.frequency.setValueAtTime(800, audioCtx.currentTime);
-                    osc.frequency.exponentialRampToValueAtTime(1500, audioCtx.currentTime + 0.04);
-                    gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
-                    osc.start(); osc.stop(audioCtx.currentTime + 0.04);
-                } else if (type === 'hover') {
-                    osc.type = 'triangle'; osc.frequency.setValueAtTime(1200, audioCtx.currentTime);
-                    gain.gain.setValueAtTime(0.02, audioCtx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.02);
-                    osc.start(); osc.stop(audioCtx.currentTime + 0.02);
-                } else if (type === 'action') {
-                    osc.type = 'square'; osc.frequency.setValueAtTime(600, audioCtx.currentTime);
-                    osc.frequency.setValueAtTime(900, audioCtx.currentTime + 0.05);
+                    osc.frequency.setValueAtTime(900, audioCtx.currentTime);
                     gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
-                    osc.start(); osc.stop(audioCtx.currentTime + 0.15);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+                    osc.start(); osc.stop(audioCtx.currentTime + 0.05);
+                } else if (type === 'hover') {
+                    osc.frequency.setValueAtTime(1400, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.01, audioCtx.currentTime);
+                    osc.start(); osc.stop(audioCtx.currentTime + 0.02);
+                } else if (type === 'alarm') {
+                    osc.type = 'sawtooth'; osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(150, audioCtx.currentTime + 0.3);
+                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    osc.start(); osc.stop(audioCtx.currentTime + 0.3);
                 }
-            } catch(e){}
+            } catch (e) { }
         }
 
-        // Улучшенный и более приятный речевой модуль Джарвиса
         function speak(text, callback) {
             if ('speechSynthesis' in window) {
                 window.speechSynthesis.cancel();
-                const utterance = new SpeechSynthesisUtterance(text);
-                utterance.lang = 'ru-RU'; 
-                utterance.rate = 1.0; 
-                utterance.pitch = 0.95; // Оптимальный глубокий тембр без хрипоты
-
-                // Подбор лучшего встроенного голоса
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = 'ru-RU'; u.rate = 1.0; u.pitch = 0.95;
                 const voices = window.speechSynthesis.getVoices();
-                const preferredVoice = voices.find(v => v.lang.includes('RU') && (v.name.includes('Google') || v.name.includes('Premium')));
-                if (preferredVoice) utterance.voice = preferredVoice;
+                const v = voices.find(v => v.lang.includes('RU') && (v.name.includes('Google') || v.name.includes('Premium')));
+                if (v) u.voice = v;
+                if (callback) u.onend = callback;
+                window.speechSynthesis.speak(u);
+            } else if (callback) callback();
+        }
 
-                if (callback) {
-                    utterance.onend = callback;
+        // КОСМИЧЕСКИЙ СКАНЕР (ЭФФЕКТ ЗАГРУЗКИ ПРИ СТАРТЕ)
+        function initializeSystem() {
+            const logsEl = document.getElementById('scanner-logs');
+            const sequence = ["Инициализация ядра...", "Сканирование секторов...", "Проверка квантовых матриц...", "Синхронизация буфера...", "Доступ разрешен!"];
+            let idx = 0;
+
+            const runSeq = () => {
+                if (idx < sequence.length) {
+                    logsEl.innerText = sequence[idx++];
+                    playSound('click');
+                    setTimeout(runSeq, 600);
+                } else {
+                    document.getElementById('scanner-overlay').style.display = 'none';
+                    document.getElementById('uiWrapper').style.opacity = '1';
+                    speak("Диагностика завершена. Все системы функционируют в штатном режиме, сэр.");
+                    pushLog("Система полностью развернута.");
+                    trackHabitsOnLoad();
                 }
-                window.speechSynthesis.speak(utterance);
-            } else if (callback) {
-                callback();
-            }
+            };
+            runSeq();
         }
 
-        window.addEventListener('click', function welcome() {
-            speak("Система запущена. С возвращением, сэр.");
-            window.removeEventListener('click', welcome);
-        });
-
-        // ==========================================
-        // HUD И ЧАСЫ
-        // ==========================================
-        function updateHUD() {
-            const now = new Date();
-            document.getElementById('hudClock').innerText = now.toTimeString().split(' ')[0];
-        }
-        setInterval(updateHUD, 1000); updateHUD();
-
-        if (navigator.getBattery) {
-            navigator.getBattery().then(battery => {
-                const updateBat = () => { document.getElementById('hudBattery').innerText = `SYS_PWR: ${Math.round(battery.level * 100)}%`; };
-                updateBat(); battery.addEventListener('levelchange', updateBat);
-            });
+        // УМНЫЕ КОНТЕКСТНЫЕ ПРИВЫЧКИ
+        function trackHabitsOnLoad() {
+            const hour = new Date().getHours();
+            pushLog(`Анализ временного контекста: ${hour}:00.`);
+            // В зависимости от времени суток можно мягко подсвечивать разные категории (реализуется через фильтры)
         }
 
-        // ПОИСК
+        // ЧАСЫ И ХУД
+        setInterval(() => { document.getElementById('hudClock').innerText = new Date().toTimeString().split(' ')[0]; }, 1000);
+        if (navigator.getBattery) { navigator.getBattery().then(b => { document.getElementById('hudBattery').innerText = `PWR_SYS: ${Math.round(b.level * 100)}%`; }); }
+
+        // БЫСТРЫЙ БУФЕР СНИППЕТОВ
+        function copySnippet(text) {
+            navigator.clipboard.writeText(text);
+            playSound('click');
+            speak("Данные скопированы");
+            pushLog(`Извлечен сниппет: "${text.substring(0, 15)}..."`);
+        }
+
+        // ГОЛОСОВЫЕ КОМАНДЫ + УМНЫЙ КАЛЬКУЛЯТОР И ГЕНЕРАТОР ПАРОЛЕЙ
         const searchField = document.getElementById('searchField');
         const micBtn = document.getElementById('micBtn');
-        const modeContainer = document.getElementById('modeContainer');
+        let isGoogleMode = false, isRecording = false, recognition;
 
-        let isGoogleMode = false, isRecording = false;
-        let recognition, audioAnalyser, dataArray, audioStream;
-        let currentCategory = 'all';
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SR(); recognition.continuous = false; recognition.lang = 'ru-RU';
 
-        const rusToLatMap = { 'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'e','ж':'zh','з':'z','и':'i','й':'y','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f','х':'kh','ц':'ts','ч':'ch','ш':'sh','щ':'shch','ы':'y','э':'e','ю':'yu','я':'ya' };
-        const techSlangMap = { 'гитхаб': 'github', 'ютюб': 'youtube', 'ютуб': 'youtube', 'гугл': 'google', 'вики': 'wikipedia', 'википедия': 'wikipedia', 'вк': 'vk', 'телеграм': 'telegram', 'чатгпт': 'chatgpt' };
+            recognition.onresult = (e) => {
+                let res = e.results[0][0].transcript.toLowerCase().trim();
+                stopRecording();
 
-        function transliterate(text) { return text.split('').map(char => rusToLatMap[char] || char).join(''); }
+                // 1. Команды управления
+                if (res.includes("открой журнал")) { toggleNotes(true); return; }
+                if (res.includes("закрой журнал")) { toggleNotes(false); return; }
+                if (res.includes("тревога")) { triggerAlarm(true); return; }
+                if (res.includes("отмена")) { triggerAlarm(false); return; }
 
-        function toggleSearchMode() {
-            playSound('action');
-            isGoogleMode = !isGoogleMode;
-            modeContainer.classList.toggle('active', isGoogleMode);
-            searchField.placeholder = isGoogleMode ? "Глобальный поиск в Google..." : "Поиск среди сохраненных ссылок...";
-            speak(isGoogleMode ? "Перевожу в режим глобального поиска" : "Локальный поиск активирован");
-            if (!isGoogleMode) filterShortcuts(searchField.value);
-            searchField.focus();
+                // 2. Генератор паролей
+                if (res.includes("сгенерируй ключ") || res.includes("пароль")) {
+                    const pass = 'JRV-' + Math.random().toString(36).substring(2, 8).toUpperCase() + '-' + Math.floor(Math.random() * 90 + 10);
+                    navigator.clipboard.writeText(pass);
+                    speak("Сгенерирован ключ высокой стойкости. Скопировано.");
+                    pushLog(`Сгенерирован ключ шифрования: ${pass}`);
+                    return;
+                }
+
+                // 3. Умный Калькулятор
+                if (res.match(/(\d+)\s*(умножить на|разделить на|плюс|минус|\*|\/|\+|\-)\s*(\d+)/)) {
+                    const match = res.match(/(\d+)\s*(умножить на|разделить на|плюс|минус|\*|\/|\+|\-)\s*(\d+)/);
+                    let n1 = parseInt(match[1]), op = match[2], n2 = parseInt(match[3]), ans = 0;
+                    if (op.includes("умнож") || op === "*") ans = n1 * n2;
+                    else if (op.includes("раздел") || op === "/") ans = n1 / n2;
+                    else if (op.includes("плюс") || op === "+") ans = n1 + n2;
+                    else if (op.includes("минус") || op === "-") ans = n1 - n2;
+                    speak(`Результат: ${ans}`);
+                    searchField.value = ans;
+                    pushLog(`Вычислено локально: ${n1} ${op} ${n2} = ${ans}`);
+                    return;
+                }
+
+                // Обычный поиск
+                searchField.value = res;
+                if (isGoogleMode) window.open('https://www.google.com/search?q=' + encodeURIComponent(res), '_blank');
+                else filterShortcuts(res);
+            };
         }
 
-        searchField.addEventListener('input', (e) => { filterShortcuts(e.target.value); });
-
-        function filterShortcuts(query) {
-            const cleanQuery = query.toLowerCase().trim();
-            const items = document.querySelectorAll('.shortcut-item:not(.add-button)');
-            const transQuery = transliterate(cleanQuery);
-            const slangQuery = techSlangMap[cleanQuery] || '';
-
-            items.forEach(item => {
-                const title = item.querySelector('.shortcut-title').innerText.toLowerCase();
-                const itemCat = item.getAttribute('data-cat') || 'all';
-
-                const matchesQuery = cleanQuery === '' || title.includes(cleanQuery) || title.includes(transQuery) || (slangQuery && title.includes(slangQuery));
-                const matchesCat = currentCategory === 'all' || itemCat === currentCategory;
-
-                if (matchesQuery && matchesCat) {
-                    item.style.display = 'flex'; item.style.opacity = '1';
-                } else {
-                    item.style.display = 'none'; item.style.opacity = '0';
-                }
-            });
+        function triggerAlarm(active) {
+            if (active) {
+                document.body.classList.add('alarm-mode'); playSound('alarm');
+                speak("Внимание! Боевой режим активирован. Системы на максимуме.");
+                pushLog("ВНИМАНИЕ: АКТИВИРОВАН КРАСНЫЙ ПРОТОКОЛ!", true);
+            } else {
+                document.body.classList.remove('alarm-mode'); playSound('click');
+                speak("Угроза ликвидирована. Возврат к штатному режиму.");
+                pushLog("Система возвращена в безопасное состояние.");
+            }
         }
 
-        searchField.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                const query = searchField.value.trim();
-                if (!query) return;
-                
-                if (isGoogleMode) {
-                    speak("Ищу в сети.");
-                    window.open('https://www.google.com/search?q=' + encodeURIComponent(query), '_blank');
-                } else {
-                    const visibleItems = document.querySelectorAll('.shortcut-item:not(.add-button)[style*="display: flex"]');
-                    if (visibleItems.length === 1) {
-                        speak("Открываю директорию.");
-                        visibleItems[0].click();
-                    }
-                }
+        micBtn.addEventListener('click', () => { isRecording ? stopRecording() : startRecording(); });
+        function startRecording() {
+            isRecording = true; micBtn.classList.add('recording'); searchField.value = ""; searchField.placeholder = "Слушаю...";
+            speak("Слушаю команду", () => { if (isRecording && recognition) recognition.start(); });
+        }
+        function stopRecording() {
+            isRecording = false; micBtn.classList.remove('recording');
+            searchField.placeholder = "Запрос к локальным базам...";
+            if (recognition) try { recognition.stop(); } catch (e) { }
+        }
+
+        // ИНТЕРАКТИВНЫЕ КВЕСТЫ-ПАСХАЛКИ (КЛАВИАТУРА)
+        let inputBuffer = "";
+        window.addEventListener('keydown', (e) => {
+            inputBuffer += e.key.toLowerCase();
+            if (inputBuffer.length > 20) inputBuffer = inputBuffer.substring(1);
+            if (inputBuffer.includes("iamironman")) {
+                inputBuffer = "";
+                playSound('alarm');
+                speak("Я — Железный человек. Запуск протокола Тони Старка.");
+                pushLog("ПРОТОКОЛ STARK INDUSTRIES ИНИЦИИРОВАН!");
+                coreMesh.material.color.setHex(0xff0000);
             }
         });
 
-        // ГОЛОСОВОЙ ВВОД БЕЗ ЗАПИСИ ГОЛОСА РОБОТА
-        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
-            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            recognition = new SpeechRecognition(); recognition.continuous = false; recognition.lang = 'ru-RU';
-            
-            recognition.onresult = (e) => {
-                let res = e.results[0][0].transcript.trim();
-                if (res.endsWith('.')) res = res.slice(0, -1);
-                searchField.value = res;
-                speak(`Принято: ${res}`);
-                if (isGoogleMode) { window.open('https://www.google.com/search?q=' + encodeURIComponent(res), '_blank'); }
-                else { filterShortcuts(res); }
-                stopRecording();
-            };
-            recognition.onend = () => stopRecording();
-            recognition.onerror = () => { speak("Ошибка распознавания аудиопотока."); stopRecording(); };
-        } else { micBtn.style.display = 'none'; }
+        // МОДЫ ПОИСКА
+        function toggleSearchMode() {
+            isGoogleMode = !isGoogleMode;
+            document.getElementById('modeContainer').classList.toggle('active', isGoogleMode);
+            searchField.placeholder = isGoogleMode ? "Глобальный поиск в Google..." : "Запрос к локальным базам...";
+            speak(isGoogleMode ? "Глобальные матрицы" : "Локальные сегоменты");
+        }
 
-        micBtn.addEventListener('click', () => { if (!isRecording) startRecording(); else stopRecording(); });
+        // ФИЛЬТРЫ
+        searchField.addEventListener('input', (e) => filterShortcuts(e.target.value));
+        let currentCategory = 'all';
 
-        function startRecording() {
-            playSound('action'); 
-            isRecording = true; 
-            micBtn.classList.add('recording'); 
-            searchField.value = ""; // Сразу очищаем поле ввода
-            searchField.placeholder = "Слушаю команду...";
-            
-            // Включаем микрофон только ПОСЛЕ того, как робот закончит фразу
-            speak("Слушаю команду", () => {
-                if (isRecording && recognition) {
-                    recognition.start();
-                    navigator.mediaDevices.getUserMedia({ audio: true }).then(res => {
-                        audioStream = res;
-                        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-                        const source = audioContext.createMediaStreamSource(res);
-                        audioAnalyser = audioContext.createAnalyser(); source.connect(audioAnalyser);
-                        audioAnalyser.fftSize = 64; dataArray = new Uint8Array(audioAnalyser.frequencyBinCount);
-                    }).catch(()=>{});
-                }
+        function filterShortcuts(q) {
+            const clean = q.toLowerCase().trim();
+            document.querySelectorAll('.shortcut-item:not(.add-button)').forEach(item => {
+                const title = item.querySelector('.shortcut-title').innerText.toLowerCase();
+                const cat = item.getAttribute('data-cat') || 'all';
+                const mQ = !clean || title.includes(clean);
+                const mC = currentCategory === 'all' || cat === currentCategory;
+                item.style.display = (mQ && mC) ? 'flex' : 'none';
             });
         }
-        
-        function stopRecording() {
-            if (!isRecording) return; isRecording = false; micBtn.classList.remove('recording');
-            searchField.placeholder = isGoogleMode ? "Глобальный поиск в Google..." : "Поиск среди сохраненных ссылок...";
-            if (recognition) try { recognition.stop(); } catch(e){} 
-            if (audioStream) audioStream.getTracks().forEach(t => t.stop()); audioAnalyser = null;
-        }
 
-        // ЖУРНАЛ (ЗАМЕТКИ)
-        const notesSidebar = document.getElementById('notesSidebar');
-        const notesArea = document.getElementById('notesArea');
-        notesArea.value = localStorage.getItem('cyber_notes_data') || '';
-        notesArea.addEventListener('input', (e) => localStorage.setItem('cyber_notes_data', e.target.value));
-
-        function toggleNotes(show) {
-            playSound('action');
-            notesSidebar.classList.toggle('active', show);
-            document.getElementById('overlay').classList.toggle('active', show);
-            if(show) speak("Бортовой журнал развернут.");
-        }
-
-        // ХРАНИЛИЩЕ И СОХРАНЕНИЕ ПО ENTER
+        // БАЗА ДАННЫХ И ХРАНИЛИЩЕ
         const wrapper = document.getElementById('shortcutsWrapper');
         const modal = document.getElementById('modal');
         let shortcuts = JSON.parse(localStorage.getItem('my_shortcuts')) || [];
         let editIndex = null;
 
-        // Привязка Enter к полям ввода в модальном окне
+        // Сохранение по Enter в модалке
         ['siteName', 'siteUrl', 'siteCat'].forEach(id => {
-            document.getElementById(id).addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    saveShortcut();
-                }
-            });
+            document.getElementById(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') saveShortcut(); });
         });
 
         function renderShortcuts() {
             wrapper.querySelectorAll('.shortcut-item:not(.add-button)').forEach(item => item.remove());
             const cats = new Set();
-
             shortcuts.forEach((item, index) => {
                 if (item.category) cats.add(item.category.trim());
-                
-                const itemDiv = document.createElement('div');
-                itemDiv.className = 'shortcut-item'; itemDiv.draggable = true;
-                itemDiv.setAttribute('data-index', index);
-                itemDiv.setAttribute('data-cat', item.category ? item.category.toLowerCase().trim() : 'all');
+                const div = document.createElement('div'); div.className = 'shortcut-item'; div.setAttribute('data-index', index);
+                div.setAttribute('data-cat', item.category ? item.category.toLowerCase().trim() : 'all');
+                div.addEventListener('click', (e) => { if (!e.target.closest('.options-btn') && !e.target.closest('.context-menu')) window.open(item.url, '_blank'); });
+                div.addEventListener('mouseenter', () => playSound('hover'));
 
-                itemDiv.addEventListener('click', (e) => {
-                    if (!e.target.closest('.options-btn') && !e.target.closest('.context-menu')) {
-                        playSound('click');
-                        window.open(item.url, '_blank');
-                    }
-                });
-                itemDiv.addEventListener('mouseenter', () => playSound('hover'));
-
-                itemDiv.addEventListener('dragstart', (e) => { itemDiv.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; });
-                itemDiv.addEventListener('dragend', () => { itemDiv.classList.remove('dragging'); saveNewOrder(); });
-
-                const optionsBtn = document.createElement('div');
-                optionsBtn.className = 'options-btn'; optionsBtn.innerHTML = '&#8942;';
-                optionsBtn.addEventListener('click', (e) => { e.stopPropagation(); playSound('click'); toggleContextMenu(index); });
-
-                const contextMenu = document.createElement('div');
-                contextMenu.className = 'context-menu'; contextMenu.id = `menu-${index}`;
-                
-                const editOpt = document.createElement('div'); editOpt.className = 'context-menu-item'; editOpt.innerText = 'Изменить';
-                editOpt.addEventListener('click', (e) => { e.stopPropagation(); openEditModal(index); });
-
-                const delOpt = document.createElement('div'); delOpt.className = 'context-menu-item delete'; delOpt.innerText = 'Удалить';
-                delOpt.addEventListener('click', (e) => { e.stopPropagation(); deleteShortcut(index); });
-
-                contextMenu.appendChild(editOpt).parentNode.appendChild(delOpt);
-
-                const iconWrapper = document.createElement('div'); iconWrapper.className = 'shortcut-icon-wrapper';
-                const placeholder = document.createElement('div'); placeholder.className = 'shortcut-placeholder';
-                const charCode = item.name.charCodeAt(0) || 65;
-                placeholder.style.background = `linear-gradient(135deg, hsl(${(charCode * 25) % 360}, 60%, 25%), #020408)`;
-                placeholder.innerText = item.name.charAt(0).toUpperCase();
-
-                const img = document.createElement('img'); img.className = 'shortcut-img';
-                const domain = item.url.replace(/^(?:https?:\/\/)?(?:www\.)?/i, "").split('/')[0];
-                img.src = `https://www.google.com/s2/favicons?domain=${domain}&sz=128`;
-                img.onload = () => { placeholder.style.display = 'none'; img.style.display = 'block'; };
-                img.onerror = () => {
-                    img.src = `https://icons.duckduckgo.com/ip3/${domain}.ico`;
-                    img.onerror = () => { placeholder.style.display = 'flex'; img.style.display = 'none'; };
-                };
-
-                iconWrapper.appendChild(placeholder).parentNode.appendChild(img);
-                const titleDiv = document.createElement('div'); titleDiv.className = 'shortcut-title'; titleDiv.innerText = item.name;
-
-                itemDiv.appendChild(optionsBtn).parentNode.appendChild(contextMenu).parentNode.appendChild(iconWrapper).parentNode.appendChild(titleDiv);
-                wrapper.insertBefore(itemDiv, wrapper.lastElementChild);
+                div.innerHTML = `<div class="options-btn">&#8942;</div>
+                                 <div class="context-menu" id="menu-${index}">
+                                    <div class="context-menu-item" onclick="event.stopPropagation(); openEditModal(${index})">Изменить</div>
+                                    <div class="context-menu-item" style="color:#f87171" onclick="event.stopPropagation(); deleteShortcut(${index})">Удалить</div>
+                                 </div>
+                                 <div class="shortcut-icon-wrapper">
+                                    <div class="shortcut-placeholder" style="background:linear-gradient(135deg, #0f172a, #020408)">${item.name.charAt(0).toUpperCase()}</div>
+                                 </div>
+                                 <div class="shortcut-title">${item.name}</div>`;
+                wrapper.insertBefore(div, wrapper.lastElementChild);
             });
-
-            renderCategoriesBar(cats);
+            renderCatsBar(cats);
         }
 
-        function renderCategoriesBar(catsSet) {
+        function renderCatsBar(cats) {
             const bar = document.getElementById('categoriesBar');
-            bar.innerHTML = `<div class="cat-chip ${currentCategory === 'all' ? 'active' : ''}" onclick="selectCategory('all')">Все системы</div>`;
-            catsSet.forEach(cat => {
-                const lower = cat.toLowerCase();
-                bar.innerHTML += `<div class="cat-chip ${currentCategory === lower ? 'active' : ''}" onclick="selectCategory('${lower}')">${cat}</div>`;
-            });
+            bar.innerHTML = `<div class="cat-chip ${currentCategory === 'all' ? 'active' : ''}" onclick="selectCat('all')">Все сектора</div>`;
+            cats.forEach(c => { bar.innerHTML += `<div class="cat-chip ${currentCategory === c.toLowerCase() ? 'active' : ''}" onclick="selectCat('${c.toLowerCase()}')">${c}</div>`; });
         }
+        function selectCat(c) { currentCategory = c; renderShortcuts(); filterShortcuts(searchField.value); }
 
-        function selectCategory(cat) {
-            playSound('click');
-            currentCategory = cat;
-            document.querySelectorAll('.cat-chip').forEach(chip => chip.classList.remove('active'));
-            event.target.classList.add('active');
-            filterShortcuts(searchField.value);
-        }
-
-        wrapper.addEventListener('dragover', e => {
-            e.preventDefault();
-            const dragging = document.querySelector('.dragging');
-            if (!dragging) return;
-
-            const targets = [...wrapper.querySelectorAll('.shortcut-item:not(.dragging):not(.add-button)')];
-            const nextTarget = targets.find(target => {
-                const box = target.getBoundingClientRect();
-                return e.clientX < box.left + box.width / 2 && e.clientY < box.top + box.height / 2;
-            });
-
-            if (nextTarget) wrapper.insertBefore(dragging, nextTarget);
-            else wrapper.insertBefore(dragging, wrapper.lastElementChild);
-        });
-
-        function saveNewOrder() {
-            const newShortcuts = [];
-            wrapper.querySelectorAll('.shortcut-item:not(.add-button)').forEach(item => {
-                const idx = item.getAttribute('data-index');
-                newShortcuts.push(shortcuts[idx]);
-            });
-            shortcuts = newShortcuts;
-            localStorage.setItem('my_shortcuts', JSON.stringify(shortcuts));
-            renderShortcuts();
-        }
-
-        function toggleContextMenu(idx) {
-            document.querySelectorAll('.context-menu').forEach(m => { if(m.id !== `menu-${idx}`) m.classList.remove('active'); });
-            document.getElementById(`menu-${idx}`).classList.toggle('active');
-        }
-        window.addEventListener('click', () => document.querySelectorAll('.context-menu').forEach(m => m.classList.remove('active')));
-
-        function openModal() { playSound('action'); editIndex = null; document.getElementById('modalTitle').innerText = 'Инициализация матрицы'; modal.classList.add('active'); document.getElementById('overlay').classList.add('active'); setTimeout(() => document.getElementById('siteName').focus(), 50); }
-        function openEditModal(idx) { playSound('action'); editIndex = idx; document.getElementById('modalTitle').innerText = 'Коррекция параметров'; document.getElementById('siteName').value = shortcuts[idx].name; document.getElementById('siteUrl').value = shortcuts[idx].url; document.getElementById('siteCat').value = shortcuts[idx].category || ''; modal.classList.add('active'); document.getElementById('overlay').classList.add('active'); }
+        function openModal() { editIndex = null; modal.classList.add('active'); document.getElementById('overlay').classList.add('active'); document.getElementById('siteName').focus(); }
+        function openEditModal(idx) { editIndex = idx; document.getElementById('siteName').value = shortcuts[idx].name; document.getElementById('siteUrl').value = shortcuts[idx].url; document.getElementById('siteCat').value = shortcuts[idx].category || ''; modal.classList.add('active'); document.getElementById('overlay').classList.add('active'); }
         function closeModal() { modal.classList.remove('active'); document.getElementById('siteName').value = ''; document.getElementById('siteUrl').value = ''; document.getElementById('siteCat').value = ''; }
         function closeAllPanels() { closeModal(); toggleNotes(false); document.getElementById('overlay').classList.remove('active'); }
 
         function saveShortcut() {
-            const name = document.getElementById('siteName').value.trim();
-            let url = document.getElementById('siteUrl').value.trim();
-            const category = document.getElementById('siteCat').value.trim();
-            if (!name || !url) return;
-            
-            playSound('action');
+            const name = document.getElementById('siteName').value.trim(), cat = document.getElementById('siteCat').value.trim();
+            let url = document.getElementById('siteUrl').value.trim(); if (!name || !url) return;
             if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
-
-            if (editIndex !== null) { shortcuts[editIndex] = { name, url, category }; speak("Параметры изменены."); }
-            else { shortcuts.push({ name, url, category }); speak("Директория добавлена в базу."); }
-
-            localStorage.setItem('my_shortcuts', JSON.stringify(shortcuts));
-            renderShortcuts(); closeAllPanels();
+            if (editIndex !== null) shortcuts[editIndex] = { name, url, category: cat }; else shortcuts.push({ name, url, category: cat });
+            localStorage.setItem('my_shortcuts', JSON.stringify(shortcuts)); speak("Запись завершена"); renderShortcuts(); closeAllPanels();
         }
+        function deleteShortcut(idx) { shortcuts.splice(idx, 1); localStorage.setItem('my_shortcuts', JSON.stringify(shortcuts)); renderShortcuts(); }
 
-        function deleteShortcut(idx) { playSound('action'); shortcuts.splice(idx, 1); localStorage.setItem('my_shortcuts', JSON.stringify(shortcuts)); speak("Удалено."); renderShortcuts(); }
+        // ЖУРНАЛ ЗАМЕТОК
+        const notesSidebar = document.getElementById('notesSidebar'); const notesArea = document.getElementById('notesArea');
+        notesArea.value = localStorage.getItem('cyber_notes') || ''; notesArea.addEventListener('input', (e) => localStorage.setItem('cyber_notes', e.target.value));
+        function toggleNotes(show) { notesSidebar.classList.toggle('active', show); document.getElementById('overlay').classList.toggle('active', show); }
 
         function exportData() {
-            playSound('action'); speak("Выгружаю матрицы данных.");
-            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ shortcuts, notes: localStorage.getItem('cyber_notes_data') }));
-            const dlAnchor = document.createElement('a'); dlAnchor.setAttribute("href", dataStr); dlAnchor.setAttribute("download", "jarvis_backup.json");
-            document.body.appendChild(dlAnchor); dlAnchor.click(); dlAnchor.remove();
-        }
-        function triggerImport() { playSound('action'); document.getElementById('importFile').click(); }
-        function importData(input) {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const parsed = JSON.parse(e.target.result);
-                    if (parsed.shortcuts) {
-                        shortcuts = parsed.shortcuts; localStorage.setItem('my_shortcuts', JSON.stringify(shortcuts));
-                        if(parsed.notes) { localStorage.setItem('cyber_notes_data', parsed.notes); notesArea.value = parsed.notes; }
-                        speak("Импорт матриц завершен успешно."); renderShortcuts();
-                    }
-                } catch(err) { speak("Ошибка десериализации файла."); }
-            };
-            reader.readAsText(input.files[0]);
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(shortcuts));
+            const dl = document.createElement('a'); dl.setAttribute("href", dataStr); dl.setAttribute("download", "jarvis_matrix.json"); dl.click();
         }
 
         // ==========================================
         // 3D ЯДРО ДЖАРВИСА (THREE.JS)
         // ==========================================
-        const canvas = document.querySelector('#webgl-bg');
-        const scene = new THREE.Scene();
+        const canvas = document.querySelector('#webgl-bg'); const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100); camera.position.z = 7;
         const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
-        renderer.setSize(window.innerWidth, window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
 
-        const particleCount = 2000; const positions = new Float32Array(particleCount * 3); const colors = new Float32Array(particleCount * 3);
-        const col1 = new THREE.Color('#083344'), col2 = new THREE.Color('#06b6d4'), col3 = new THREE.Color('#22d3ee');
-
+        const particleCount = 1500; const positions = new Float32Array(particleCount * 3);
         for (let i = 0; i < particleCount; i++) {
-            const r = Math.pow(Math.random(), 2) * 7; const theta = r * 3.0 + Math.random() * 0.5;
-            positions[i * 3] = Math.cos(theta) * r; positions[i * 3 + 1] = (Math.random() - 0.5) * r * 0.1; positions[i * 3 + 2] = Math.sin(theta) * r;
-            let finalCol = col1.clone(); finalCol.lerp(r < 2.5 ? col3 : col2, r / 7);
-            colors[i * 3] = finalCol.r; colors[i * 3 + 1] = finalCol.g; colors[i * 3 + 2] = finalCol.b;
+            const r = Math.pow(Math.random(), 2) * 6; const theta = r * 2 + Math.random();
+            positions[i * 3] = Math.cos(theta) * r; positions[i * 3 + 1] = (Math.random() - 0.5) * 0.5; positions[i * 3 + 2] = Math.sin(theta) * r;
         }
-
-        const geometry = new THREE.BufferGeometry();
-        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3)); geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-        const material = new THREE.PointsMaterial({ size: 0.03, vertexColors: true, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending });
+        const geometry = new THREE.BufferGeometry(); geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        const material = new THREE.PointsMaterial({ size: 0.03, color: 0x06b6d4, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending });
         const vortex = new THREE.Points(geometry, material); scene.add(vortex);
 
-        const coreMesh = new THREE.Mesh(new THREE.SphereGeometry(0.5, 24, 24), new THREE.MeshBasicMaterial({ color: 0x06b6d4, wireframe: true, transparent: true, opacity: 0.25 }));
+        const coreMesh = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 16), new THREE.MeshBasicMaterial({ color: 0x06b6d4, wireframe: true, transparent: true, opacity: 0.2 }));
         scene.add(coreMesh);
-
-        let targetX = 0, targetY = 0;
-        window.addEventListener('mousemove', (e) => { targetX = (e.clientX / window.innerWidth) - 0.5; targetY = (e.clientY / window.innerHeight) - 0.5; });
 
         const clock = new THREE.Clock();
         function animate() {
-            const time = clock.getElapsedTime();
-            vortex.rotation.y = time * 0.15; coreMesh.rotation.x = time * 0.2; coreMesh.rotation.y = -time * 0.15;
-            
-            let scaleFactor = 1 + Math.sin(time * 2.5) * 0.05;
-
-            if (audioAnalyser && dataArray) {
-                audioAnalyser.getByteFrequencyData(dataArray);
-                const avg = dataArray.reduce((a, b) => a + b, 0) / dataArray.length;
-                scaleFactor = 1 + (avg / 60); material.size = 0.03 + (avg / 1000);
-            } else {
-                material.size = 0.03;
-            }
-            coreMesh.scale.set(scaleFactor, scaleFactor, scaleFactor);
-            vortex.rotation.x += (targetY * 0.2 - vortex.rotation.x) * 0.05; camera.position.x += (targetX * 2 - camera.position.x) * 0.05;
-
+            const t = clock.getElapsedTime(); vortex.rotation.y = t * 0.1; coreMesh.rotation.x = t * 0.2;
             renderer.render(scene, camera); window.requestAnimationFrame(animate);
         }
         animate();
 
         window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
-
-        // Первичная подгрузка голосов для стабильного старта речевого движка
-        if ('speechSynthesis' in window) { window.speechSynthesis.getVoices(); window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices(); }
-
         renderShortcuts();
     </script>
 </body>
+
 </html>
